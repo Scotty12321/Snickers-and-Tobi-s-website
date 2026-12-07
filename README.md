@@ -81,7 +81,6 @@ Current image files:
 |---|---|
 | `snickers.jpg` | Snickers' photo |
 | `tobi.JPG` | Tobi's photo |
-| `snickers-emoji.png` | Custom Snickers emoji |
 
 ---
 
