@@ -181,3 +181,4 @@ Both are legends.
 Made with HTML, CSS, GitHub, and lots of cat energy.
 
 🐾 © 2026 Cat HQ
+Any relation to the names Snickers or Tobi is a coincidence and has nothing to do with anything other than this website
