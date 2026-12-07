@@ -146,7 +146,6 @@ https://scotty12321.github.io/Snickers-and-Tobi-s-website/
 |---|---|
 | Original Cat | Snickers |
 | Newest Member | Tobi |
-| Custom Emoji | Snickers |
 | Orange Cat Award | Tobi |
 | Household Legends | Both |
 
@@ -162,7 +161,6 @@ Possible future additions to Cat HQ include:
 - Cat personality descriptions
 - A friendship meter
 - A timeline of their adventures
-- More custom cat emojis
 - Special achievements and awards
 
 ---
