@@ -3,678 +3,665 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CAT HQ: TRENCHPUNK</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#111318;color:white;
- font-family:monospace;text-align:center;
- overflow-x:hidden;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #15191d;
+  color: #eee;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
 }
-header{
- background:#191c22;padding:12px;
- border-bottom:3px solid #d5a747;
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: #343b3c;
+  cursor: crosshair;
 }
-h1{margin:4px;color:#f5cd69;font-size:clamp(20px,5vw,32px)}
-header p{color:#bbb;margin:5px}
-#wrap{width:min(1000px,100%);margin:auto;padding:10px}
-#hud{
- display:flex;justify-content:space-around;gap:8px;
- flex-wrap:wrap;background:#252832;
- border:2px solid #b38b42;padding:12px;
- color:#f5d77c;font-weight:bold;
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  flex-wrap: wrap;
 }
-#screen{
- position:relative;width:100%;overflow:hidden;
- border:4px solid #b38b42;background:#555;
+
+.panel {
+  background: rgba(12,16,18,.85);
+  border: 1px solid #a28a60;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
 }
-canvas{
- display:block;width:100%;height:auto;
- image-rendering:pixelated;touch-action:none;
+
+#weaponName { color: #f4c46d; font-weight: bold; }
+
+#message {
+  position: fixed;
+  top: 95px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.7);
+  padding: 10px 18px;
+  border-radius: 8px;
+  pointer-events: none;
+  text-align: center;
 }
-#overlay{
- position:absolute;inset:0;background:#10131bdc;
- display:flex;flex-direction:column;
- justify-content:center;align-items:center;
- padding:20px;
+
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8,12,15,.92);
+  z-index: 10;
+  padding: 20px;
 }
-#overlay h2{color:#ffd36c;font-size:clamp(22px,5vw,38px)}
-#overlay p{max-width:500px;line-height:1.6}
-button{
- font-family:monospace;font-weight:bold;
- color:white;background:#343b48;
- border:3px solid #d6ae55;
- border-radius:8px;padding:13px;
- cursor:pointer;touch-action:none;
+
+#menuBox {
+  width: min(600px, 95vw);
+  background: #252a2c;
+  border: 2px solid #a28a60;
+  border-radius: 15px;
+  padding: 25px;
+  text-align: center;
 }
-button:active{background:#80602b}
-#start{background:#8c6229;font-size:18px;padding:15px 30px}
-#message{min-height:25px;color:#f5d77c;padding:9px}
-#controls{
- display:flex;justify-content:space-between;
- gap:12px;align-items:center;margin:12px auto;
- max-width:650px;
+
+h1 { color: #e9bb70; margin-top: 0; }
+h2 { color: #e9bb70; }
+
+button {
+  background: #8b643a;
+  border: 1px solid #d1ad70;
+  color: white;
+  padding: 12px 17px;
+  border-radius: 7px;
+  font-weight: bold;
+  margin: 5px;
+  cursor: pointer;
 }
-.controlGroup{display:flex;gap:8px}
-.control{min-width:65px;min-height:60px;font-size:21px}
-#fire{background:#853c35;min-width:105px}
-#reload{background:#344e62}
-.info{
- background:#1d2029;border:2px solid #454957;
- padding:14px;margin:12px auto;
- line-height:1.7;color:#ddd;
+
+button:active { transform: scale(.96); }
+
+#weaponBar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-a{color:#ffd36c}
+
+.weaponButton {
+  font-size: 12px;
+  padding: 9px;
+  background: rgba(20,24,26,.9);
+}
+
+.weaponButton.selected { background: #a36c31; }
+
+#mobileControls {
+  position: fixed;
+  bottom: 85px;
+  left: 15px;
+  right: 15px;
+  display: none;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.controlGroup {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.controlGroup button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  background: rgba(20,24,26,.8);
+  touch-action: none;
+}
+
+#shootButton {
+  background: #9b4938;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+}
+
+#interactButton {
+  background: #47734b;
+}
+
+@media (pointer: coarse) {
+  #mobileControls { display: flex; }
+  #weaponBar { bottom: 8px; }
+  .weaponButton { font-size: 10px; padding: 7px; }
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<h1>🐈 CAT HQ: TRENCHPUNK</h1>
-<p>THE GREAT CAT WAR OF 1918</p>
-</header>
+<canvas id="game"></canvas>
 
-<div id="wrap">
 <div id="hud">
-<span>❤️ HEALTH: <b id="health">100</b></span>
-<span>🛡️ SHIELD: <b id="shield">50</b></span>
-<span>⚡ ENERGY: <b id="ammo">30</b></span>
-<span>⭐ SCORE: <b id="score">0</b></span>
-<span>🌊 WAVE: <b id="wave">1</b></span>
+  <div class="panel">
+    🐈 CAT HQ<br>
+    Score: <span id="score">0</span><br>
+    Wave: <span id="wave">1</span>
+  </div>
+  <div class="panel">
+    Equipment: <span id="weaponName">Foam Dart</span><br>
+    Ammo: <span id="ammo">12</span><br>
+    Targets: <span id="targets">0</span>
+  </div>
+  <div class="panel">
+    <span id="status">READY</span><br>
+    <span id="catCount">Cats rescued: 0</span>
+  </div>
 </div>
 
-<div id="screen">
-<canvas id="game" width="960" height="540"></canvas>
-<div id="overlay">
-<h2>🐈 TRENCHPUNK</h2>
-<p>
-A strange army of robot troublemakers has entered the Cat Kingdom.
-Protect the trench, help the cats, and collect the golden fish!
-</p>
-<p>⚡ Use energy orbs to zap the robots. No real weapons, just arcade chaos.</p>
-<button id="start">START MISSION</button>
-</div>
+<div id="message">Welcome to CAT HQ!</div>
+
+<div id="menu">
+  <div id="menuBox">
+    <h1>🐈 CAT HQ: TRENCHPUNK</h1>
+    <p>A muddy trench, mysterious supply crates, practice targets, and a LOT of cats.</p>
+    <h2>CONTROLS</h2>
+    <p>W A S D — Move</p>
+    <p>Mouse — Look around</p>
+    <p>Click — Fire at practice targets</p>
+    <p>R — Reload</p>
+    <p>1–5 — Switch equipment</p>
+    <p>E — Rescue cats / open crates</p>
+    <p>On iPad: use the on-screen controls and drag to look.</p>
+    <button onclick="startGame()">ENTER CAT HQ</button>
+  </div>
 </div>
 
-<div id="message">MISSION STATUS: WAITING FOR PLAYER</div>
-
-<div id="controls">
-<div class="controlGroup">
-<button class="control" id="left">◀</button>
-<button class="control" id="right">▶</button>
-</div>
-<div class="controlGroup">
-<button class="control" id="reload">↻</button>
-<button class="control" id="fire">⚡ ZAP!</button>
-</div>
-</div>
-
-<div class="info">
-<b>HOW TO PLAY</b><br>
-⚡ Tap the battlefield or ZAP to fire energy orbs.<br>
-🐱 Move left and right to explore the trench.<br>
-🤖 Zap the cartoon robots before they reach the cats.<br>
-🐟 Collect golden fish bonuses.<br>
-💻 Computer: Click to zap, A/D or arrow keys to move, R to recharge.
+<div id="mobileControls">
+  <div class="controlGroup">
+    <button data-key="w" style="grid-column:2">▲</button>
+    <button data-key="a">◀</button>
+    <button data-key="s">▼</button>
+    <button data-key="d">▶</button>
+  </div>
+  <div class="controlGroup">
+    <button id="interactButton">E</button>
+    <button id="shootButton">FIRE</button>
+    <button id="reloadButton">R</button>
+  </div>
 </div>
 
-<p><a href="games.html">← BACK TO CAT HQ ARCADE</a></p>
+<div id="weaponBar">
+  <button class="weaponButton selected" onclick="selectWeapon(0)">1 Foam Dart</button>
+  <button class="weaponButton" onclick="selectWeapon(1)">2 Paintball</button>
+  <button class="weaponButton" onclick="selectWeapon(2)">3 Splat Cannon</button>
+  <button class="weaponButton" onclick="selectWeapon(3)">4 Bubble Popper</button>
+  <button class="weaponButton" onclick="selectWeapon(4)">5 Yarn Launcher</button>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const W=960,H=540;
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
 
-const ui={
- health:document.getElementById("health"),
- shield:document.getElementById("shield"),
- ammo:document.getElementById("ammo"),
- score:document.getElementById("score"),
- wave:document.getElementById("wave")
-};
+let W = 900, H = 600;
 
-const overlay=document.getElementById("overlay");
-const message=document.getElementById("message");
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize", resize);
+resize();
 
-let playing=false;
-let health=100,shield=50,ammo=30;
-let score=0,wave=1;
-let playerX=0;
-let enemies=[];
-let cats=[];
-let fish=[];
-let particles=[];
-let bolts=[];
-let keys={};
-let touch={left:false,right:false};
-let last=0;
-let spawnClock=0;
-let fishClock=0;
-let reloadClock=0;
-let hurtFlash=0;
-let aim={x:480,y:260};
-
-const catColors=[
- "#77777d","#d88937","#f0e4cd",
- "#292b32","#b8a38c","#e9bda1",
- "#c7c7c7","#9b6c4e"
+const weapons = [
+  {name:"Foam Dart", max:12, color:"#f4d34d", delay:250},
+  {name:"Paintball", max:8, color:"#55b9e8", delay:400},
+  {name:"Splat Cannon", max:4, color:"#e978a9", delay:650},
+  {name:"Bubble Popper", max:15, color:"#a6e5e8", delay:180},
+  {name:"Yarn Launcher", max:6, color:"#e69b43", delay:500}
 ];
 
-function rand(a,b){return a+Math.random()*(b-a)}
+let player = {x:3.5,y:3.5,angle:0};
+let score = 0;
+let wave = 1;
+let rescued = 0;
+let selected = 0;
+let ammo = 12;
+let running = false;
+let lastShot = 0;
+let keys = {};
+let targets = [];
+let cats = [];
+let crates = [];
+let projectiles = [];
+let messageTimer = 0;
+let lookX = 0;
+let lookY = 0;
+let firing = false;
 
-function makeCats(){
- cats=[];
- for(let i=0;i<30;i++){
-  cats.push({
-   x:rand(-500,1400),
-   side:Math.random()<.5?"left":"right",
-   color:catColors[Math.floor(Math.random()*catColors.length)],
-   pattern:Math.floor(Math.random()*3),
-   size:rand(.65,1.25),
-   bob:rand(0,6),
-   kind:Math.floor(Math.random()*4)
+const map = [
+  "111111111111111",
+  "100000000000001",
+  "101100100110101",
+  "100000000000001",
+  "100110001100001",
+  "100000000000001",
+  "101000100010101",
+  "100000000000001",
+  "100110001100001",
+  "100000000000001",
+  "101100100110101",
+  "100000000000001",
+  "111111111111111"
+];
+
+function message(text) {
+  document.getElementById("message").textContent = text;
+  messageTimer = 180;
+}
+
+function updateHUD() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("wave").textContent = wave;
+  document.getElementById("ammo").textContent = ammo;
+  document.getElementById("weaponName").textContent = weapons[selected].name;
+  document.getElementById("targets").textContent = targets.filter(t=>t.alive).length;
+  document.getElementById("catCount").textContent = "Cats rescued: " + rescued;
+}
+
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  player = {x:3.5,y:3.5,angle:0};
+  score = 0;
+  wave = 1;
+  rescued = 0;
+  selected = 0;
+  ammo = weapons[0].max;
+  targets = [];
+  cats = [];
+  crates = [];
+  projectiles = [];
+  createWave();
+  running = true;
+  message("Find the cats and hit the practice targets!");
+  updateHUD();
+}
+
+function isWall(x,y) {
+  const mx = Math.floor(x), my = Math.floor(y);
+  return !map[my] || map[my][mx] !== "0";
+}
+
+function createWave() {
+  targets = [];
+  for (let i=0;i<4+wave*2;i++) {
+    let x,y,tries=0;
+    do {
+      x=1+Math.random()*13;
+      y=1+Math.random()*11;
+      tries++;
+    } while ((isWall(x,y) || Math.hypot(x-player.x,y-player.y)<3) && tries<100);
+    if (tries<100) {
+      targets.push({
+        x,y,
+        alive:true,
+        phase:Math.random()*10,
+        size:.35+Math.random()*.12,
+        color:["#c6a477","#8f9b9d","#a4a06d"][Math.floor(Math.random()*3)]
+      });
+    }
+  }
+
+  cats = [];
+  for (let i=0;i<7;i++) {
+    let x=1+Math.random()*13;
+    let y=1+Math.random()*11;
+    if (!isWall(x,y)) cats.push({x,y,rescued:false});
+  }
+
+  crates = [];
+  for (let i=0;i<4;i++) {
+    let x=1+Math.random()*13;
+    let y=1+Math.random()*11;
+    if (!isWall(x,y)) crates.push({x,y,opened:false});
+  }
+  updateHUD();
+}
+
+function selectWeapon(i) {
+  selected = i;
+  ammo = weapons[i].max;
+  document.querySelectorAll(".weaponButton").forEach((b,j)=>{
+    b.classList.toggle("selected",i===j);
   });
- }
+  updateHUD();
+  message(weapons[i].name + " equipped!");
 }
 
-function makeEnemies(){
- enemies=[];
- let count=3+wave*2;
- for(let i=0;i<count;i++){
-  enemies.push({
-   x:rand(100,860),
-   y:rand(170,300),
-   size:rand(.65,1.05),
-   hp:1+Math.floor(wave/3),
-   speed:rand(5,12)+wave,
-   phase:rand(0,6),
-   alive:true
+function reload() {
+  ammo = weapons[selected].max;
+  updateHUD();
+  message("Equipment reloaded!");
+}
+
+function fire() {
+  if (!running || ammo<=0) return;
+  const now=Date.now();
+  if (now-lastShot<weapons[selected].delay) return;
+  lastShot=now;
+  ammo--;
+  projectiles.push({
+    angle:player.angle,
+    life:12,
+    color:weapons[selected].color
   });
- }
-}
-
-function updateHUD(){
- ui.health.textContent=health;
- ui.shield.textContent=shield;
- ui.ammo.textContent=ammo;
- ui.score.textContent=score;
- ui.wave.textContent=wave;
-}
-
-function startGame(){
- health=100;shield=50;ammo=30;
- score=0;wave=1;playerX=0;
- particles=[];bolts=[];fish=[];
- makeCats();makeEnemies();
- playing=true;
- overlay.style.display="none";
- message.textContent="MISSION STARTED! THE CATS NEED YOU!";
- updateHUD();
- last=performance.now();
- requestAnimationFrame(loop);
-}
-
-function polygon(points,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(points[0][0],points[0][1]);
- for(let i=1;i<points.length;i++)
-  ctx.lineTo(points[i][0],points[i][1]);
- ctx.closePath();
- ctx.fill();
-}
-
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;
- ctx.fillRect(Math.round(x),Math.round(y),w,h);
-}
-
-function drawSky(){
- let g=ctx.createLinearGradient(0,0,0,350);
- g.addColorStop(0,"#66696d");
- g.addColorStop(.65,"#858487");
- g.addColorStop(1,"#a19a8b");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- // Distant fog
- for(let i=0;i<12;i++){
-  let x=((i*127-playerX*.12)%1100+1100)%1100-70;
-  rect(x,rand(70,100),rand(40,120),12,"#aaa9a5");
- }
-
- // Clouds
- for(let i=0;i<9;i++){
-  let x=((i*150-playerX*.2)%1100+1100)%1100-100;
-  let y=55+(i%4)*35;
-  rect(x,y,85,18,"#99999a");
-  rect(x+20,y-12,45,18,"#a4a3a2");
-  rect(x+55,y+4,45,15,"#8d8d90");
- }
-}
-
-function drawTrench(){
- // Distant ground
- polygon([[0,260],[960,260],[960,540],[0,540]],"#514936");
-
- // Perspective floor
- polygon([[230,250],[730,250],[960,540],[0,540]],"#514631");
- polygon([[250,275],[710,275],[900,540],[60,540]],"#62563c");
-
- // Mud texture
- for(let i=0;i<100;i++){
-  let x=(i*83+Math.sin(i*4)*30)%960;
-  let y=280+(i*47)%260;
-  rect(x,y,rand(3,15),3,i%2?"#4c4637":"#716447");
- }
-
- // Left trench wall
- polygon([[0,180],[240,240],[230,350],[0,400]],"#554032");
- polygon([[0,180],[240,240],[240,265],[0,210]],"#76503a");
-
- // Right trench wall
- polygon([[960,170],[720,240],[730,350],[960,405]],"#563d30");
- polygon([[960,170],[720,240],[720,265],[960,210]],"#79543a");
-
- // Wooden planks on sides
- for(let i=0;i<9;i++){
-  let y=220+i*25;
-  let lx=i*5;
-  let rx=960-i*5;
-  rect(lx,y,240-lx,8,"#815638");
-  rect(rx-(240-lx),y,240-lx,8,"#82573a");
-  rect(lx,y+9,240-lx,3,"#49372e");
-  rect(rx-(240-lx),y+9,240-lx,3,"#49372e");
- }
-
- // Wooden support beams
- for(let i=0;i<5;i++){
-  let y=220+i*35;
-  rect(i*8,y,10,115,"#49352c");
-  rect(950-i*8,y,10,115,"#49352c");
- }
-
- // Sandbags
- for(let i=0;i<12;i++){
-  let x=i*88-20;
-  rect(x,240,32,14,"#9a8964");
-  rect(x+5,234,27,10,"#b1a078");
-  rect(x+3,251,30,7,"#75684d");
- }
-}
-
-function drawCat(x,y,s,color,pattern,kind){
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(s,s);
-
- // Tail
- rect(-12,8,7,5,color);
- rect(-16,3,7,6,color);
-
- // Body
- rect(-10,5,22,15,color);
- rect(-5,0,15,18,color);
-
- // Ears
- rect(-8,-7,7,9,color);
- rect(5,-7,7,9,color);
- rect(-6,-5,3,4,"#d99a9a");
- rect(7,-5,3,4,"#d99a9a");
-
- // Face
- rect(-6,-1,14,12,color);
- rect(-3,3,3,3,"#171717");
- rect(4,3,3,3,"#171717");
- rect(0,8,4,2,"#e99b9d");
-
- // Paws
- rect(-8,18,7,4,"#d9c8ae");
- rect(5,18,7,4,"#d9c8ae");
-
- if(pattern===1){
-  rect(-4,-5,4,6,"#493b35");
-  rect(5,0,4,5,"#493b35");
-  rect(-6,12,4,4,"#493b35");
- }
- if(pattern===2){
-  rect(-7,0,5,8,"#eee8df");
-  rect(5,0,4,8,"#eee8df");
- }
- if(kind===1){
-  // tiny helmet
-  rect(-8,-10,20,5,"#59666b");
-  rect(-4,-14,12,5,"#59666b");
- }
- if(kind===2){
-  // fish hat
-  rect(-7,-12,18,5,"#e6b83e");
-  rect(8,-10,7,4,"#e6b83e");
- }
- if(kind===3){
-  // little scarf
-  rect(-7,11,17,4,"#a7443d");
- }
- ctx.restore();
-}
-
-function drawRobot(e){
- let scale=e.size;
- let x=e.x,y=e.y;
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(scale,scale);
-
- // Shadow
- rect(-19,28,40,5,"#302d2b");
-
- // Body
- rect(-16,-8,32,32,"#555d65");
- rect(-12,-4,24,24,"#79828b");
- rect(-9,1,18,9,"#353c44");
-
- // Head
- rect(-13,-24,26,18,"#59636d");
- rect(-9,-29,18,7,"#737c84");
-
- // Eyes
- rect(-8,-18,5,5,"#f5d34d");
- rect(4,-18,5,5,"#f5d34d");
-
- // Antenna
- rect(-2,-37,4,9,"#4c555d");
- rect(-5,-41,10,5,"#f0b94b");
-
- // Feet
- rect(-15,24,11,6,"#333a43");
- rect(5,24,11,6,"#333a43");
-
- // Robot label
- rect(-7,9,14,5,"#bf5550");
- ctx.restore();
-}
-
-function drawCats(){
- for(const c of cats){
-  let depth=((c.x-playerX*.5)%1250+1250)%1250;
-  let x=c.side==="left"?depth*.24:960-depth*.24;
-  let y=235+depth*.17;
-  if(c.kind===3)y+=Math.sin(performance.now()/300+c.bob)*3;
-  drawCat(x,y,c.size*(.5+depth/1600),c.color,c.pattern,c.kind);
- }
-}
-
-function drawFish(){
- for(const f of fish){
-  rect(f.x-7,f.y-4,13,9,"#f6c743");
-  rect(f.x+5,f.y-2,7,5,"#e99532");
-  rect(f.x-9,f.y-1,4,5,"#ffe78b");
-  rect(f.x+1,f.y-2,2,2,"#302020");
- }
-}
-
-function drawGun(){
- // A fictional chunky arcade energy blaster
- ctx.save();
- ctx.translate(480,540);
-
- polygon([[-90,0],[-60,-80],[-15,-110],[25,-105],[70,-50],[100,0]],"#b28c70");
- rect(-35,-175,70,160,"#33343e");
- rect(-27,-180,54,20,"#60636c");
- rect(-23,-165,46,90,"#4c505a");
- rect(-17,-100,34,70,"#262a32");
- rect(-12,-155,24,20,"#a7b3bd");
- rect(-7,-150,14,10,"#f3d35b");
- rect(-8,-35,16,24,"#181a20");
- rect(-5,-25,10,13,"#676d79");
-
- // Energy chamber
- rect(-48,-115,13,45,"#212631");
- rect(35,-115,13,45,"#212631");
- rect(-45,-120,90,8,"#6d727d");
-
- ctx.restore();
-}
-
-function drawParticles(){
- for(const p of particles){
-  ctx.globalAlpha=Math.max(0,p.life/30);
-  rect(p.x,p.y,5,5,p.color);
- }
- ctx.globalAlpha=1;
-}
-
-function drawAim(){
- ctx.strokeStyle="#f8e5a2";
- ctx.lineWidth=3;
- ctx.beginPath();
- ctx.moveTo(aim.x-12,aim.y);
- ctx.lineTo(aim.x-4,aim.y);
- ctx.moveTo(aim.x+4,aim.y);
- ctx.lineTo(aim.x+12,aim.y);
- ctx.moveTo(aim.x,aim.y-12);
- ctx.lineTo(aim.x,aim.y-4);
- ctx.moveTo(aim.x,aim.y+4);
- ctx.lineTo(aim.x,aim.y+12);
- ctx.stroke();
-}
-
-function draw(){
- drawSky();
- drawTrench();
- drawFish();
- drawCats();
-
- for(const e of enemies){
-  if(e.alive)drawRobot(e);
- }
-
- drawParticles();
- drawGun();
- drawAim();
-
- // Screen vignette
- let g=ctx.createRadialGradient(480,260,120,480,260,570);
- g.addColorStop(.55,"transparent");
- g.addColorStop(1,"rgba(0,0,0,.35)");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- if(hurtFlash>0){
-  ctx.fillStyle="rgba(200,40,40,.12)";
-  ctx.fillRect(0,0,W,H);
- }
-}
-
-function particleBurst(x,y,color){
- for(let i=0;i<12;i++){
-  particles.push({
-   x,y,vx:rand(-3,3),vy:rand(-3,3),
-   life:30,color
-  });
- }
-}
-
-function zap(){
- if(!playing)return;
- if(ammo<=0){
-  message.textContent="OUT OF ENERGY! TAP RECHARGE!";
-  return;
- }
- ammo--;
- bolts.push({x:480,y:480,tx:aim.x,ty:aim.y,life:10});
- particleBurst(480,380,"#79eaff");
-
- let hit=null;
- for(const e of enemies){
-  if(!e.alive)continue;
-  let dx=aim.x-e.x;
-  let dy=aim.y-e.y;
-  let distance=Math.sqrt(dx*dx+dy*dy);
-  if(distance<40*e.size+15){
-   hit=e;break;
+  const hit = findTarget();
+  if (hit) {
+    hit.alive=false;
+    score += 10 + selected*5;
+    message("TARGET HIT! +" + (10+selected*5));
+    if (targets.every(t=>!t.alive)) {
+      wave++;
+      message("WAVE COMPLETE! Next wave: "+wave);
+      setTimeout(createWave,1200);
+    }
   }
- }
- if(hit){
-  hit.hp--;
-  particleBurst(hit.x,hit.y,"#72e9ff");
-  if(hit.hp<=0){
-   hit.alive=false;
-   score+=150;
-   message.textContent="ROBOT ZAPPED! THE CATS CHEER!";
-   // Add a bonus fish sometimes
-   if(Math.random()<.3){
-    fish.push({x:hit.x,y:hit.y-20});
-   }
-  }else{
-   message.textContent="ROBOT SHIELDS DAMAGED!";
+  updateHUD();
+}
+
+function findTarget() {
+  let best=null;
+  let bestDistance=Infinity;
+  for (const t of targets) {
+    if (!t.alive) continue;
+    const dx=t.x-player.x, dy=t.y-player.y;
+    const distance=Math.hypot(dx,dy);
+    const angle=Math.atan2(dy,dx);
+    let diff=Math.atan2(Math.sin(angle-player.angle),Math.cos(angle-player.angle));
+    if (Math.abs(diff)<.14+t.size/distance*.25 && distance<bestDistance && distance<10) {
+      best=t;
+      bestDistance=distance;
+    }
   }
- }else{
-  message.textContent="ZAP! KEEP AIMING!";
- }
- updateHUD();
+  return best;
 }
 
-function recharge(){
- if(!playing)return;
- if(reloadClock>0)return;
- reloadClock=1.1;
- message.textContent="RECHARGING ENERGY...";
- setTimeout(()=>{
-  if(playing){
-   ammo=30;
-   message.textContent="ENERGY FULL!";
-   updateHUD();
+function rescue() {
+  for (const c of cats) {
+    if (!c.rescued && Math.hypot(c.x-player.x,c.y-player.y)<1.3) {
+      c.rescued=true;
+      rescued++;
+      score+=50;
+      message("🐈 CAT RESCUED! +50");
+      updateHUD();
+      return;
+    }
   }
-  reloadClock=0;
- },700);
-}
-
-function update(dt){
- if(!playing)return;
- const step=Math.min(dt/16.67,2);
-
- if(keys.ArrowLeft||keys.a||touch.left)playerX-=3*step;
- if(keys.ArrowRight||keys.d||touch.right)playerX+=3*step;
-
- playerX=Math.max(-500,Math.min(500,playerX));
-
- spawnClock+=dt;
- fishClock+=dt;
-
- for(const e of enemies){
-  if(!e.alive)continue;
-  e.phase+=.025*step;
-  e.x+=Math.sin(e.phase)*.25*step;
-  e.y+=Math.sin(e.phase*.7)*.1;
-  if(Math.random()<.002*wave){
-   shield=Math.max(0,shield-1);
-   if(shield===0)health=Math.max(0,health-1);
+  for (const c of crates) {
+    if (!c.opened && Math.hypot(c.x-player.x,c.y-player.y)<1.3) {
+      c.opened=true;
+      score+=20;
+      message("📦 SUPPLY CRATE OPENED! +20");
+      updateHUD();
+      return;
+    }
   }
- }
+  message("No cat or crate nearby!");
+}
 
- if(spawnClock>1000){
-  spawnClock=0;
-  if(enemies.filter(e=>e.alive).length===0){
-   wave++;
-   shield=Math.min(50,shield+15);
-   health=Math.min(100,health+10);
-   ammo=30;
-   makeEnemies();
-   message.textContent="WAVE "+wave+"! MORE ROBOTS! MORE CATS!";
+function movePlayer() {
+  let speed=.045;
+  let dx=0,dy=0;
+  if(keys.w) {dx+=Math.cos(player.angle)*speed;dy+=Math.sin(player.angle)*speed;}
+  if(keys.s) {dx-=Math.cos(player.angle)*speed;dy-=Math.sin(player.angle)*speed;}
+  if(keys.a) {dx+=Math.cos(player.angle-Math.PI/2)*speed;dy+=Math.sin(player.angle-Math.PI/2)*speed;}
+  if(keys.d) {dx+=Math.cos(player.angle+Math.PI/2)*speed;dy+=Math.sin(player.angle+Math.PI/2)*speed;}
+  if(!isWall(player.x+dx,player.y)) player.x+=dx;
+  if(!isWall(player.x,player.y+dy)) player.y+=dy;
+}
+
+function castRay(angle) {
+  const step=.025;
+  for(let d=.01;d<16;d+=step) {
+    const x=player.x+Math.cos(angle)*d;
+    const y=player.y+Math.sin(angle)*d;
+    if(isWall(x,y)) return {d,x,y};
   }
- }
+  return {d:16,x:0,y:0};
+}
 
- if(fishClock>4000){
-  fishClock=0;
-  fish.push({x:rand(150,810),y:rand(180,330)});
- }
+function drawWorld() {
+  const horizon=H*.48;
 
- for(const f of fish){
-  f.y+=Math.sin(performance.now()/250)*.04;
-  if(Math.abs(f.x-aim.x)<20&&Math.abs(f.y-aim.y)<20){
-   f.collected=true;
-   score+=50;
-   message.textContent="🐟 BONUS FISH! +50!";
+  const sky=ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,"#758187");
+  sky.addColorStop(1,"#b0a99b");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,horizon);
+
+  const ground=ctx.createLinearGradient(0,horizon,0,H);
+  ground.addColorStop(0,"#5a5041");
+  ground.addColorStop(1,"#211e1a");
+  ctx.fillStyle=ground;
+  ctx.fillRect(0,horizon,W,H-horizon);
+
+  const rays=Math.ceil(W/3);
+  for(let i=0;i<rays;i++) {
+    const screenX=i*3;
+    const camera=(screenX/W-.5)*1.15;
+    const ray=castRay(player.angle+camera);
+    const corrected=ray.d*Math.cos(camera);
+    const wallHeight=Math.min(H*2,H*.9/(corrected+.1));
+    const y=horizon-wallHeight/2;
+    let shade=Math.max(35,130-corrected*9);
+    ctx.fillStyle=`rgb(${shade+15},${shade+10},${shade})`;
+    ctx.fillRect(screenX,y,3,wallHeight);
+    if(Math.floor(ray.x*3)%3===0) {
+      ctx.fillStyle="rgba(30,25,20,.14)";
+      ctx.fillRect(screenX,y,1,wallHeight);
+    }
   }
- }
- fish=fish.filter(f=>!f.collected);
-
- for(const p of particles){
-  p.x+=p.vx*step;
-  p.y+=p.vy*step;
-  p.life-=step;
- }
- particles=particles.filter(p=>p.life>0);
-
- if(hurtFlash>0)hurtFlash-=step;
-
- if(health<=0){
-  playing=false;
-  overlay.style.display="flex";
-  overlay.innerHTML=
-   "<h2>🐈 MISSION OVER</h2>"+
-   "<p>The cats need a new captain! Your score: "+score+"</p>"+
-   "<button id='again'>TRY AGAIN</button>";
-  document.getElementById("again").onclick=startGame;
- }
-
- updateHUD();
 }
 
-function loop(now){
- if(!playing)return;
- let dt=now-last;
- last=now;
- update(dt);
- draw();
- requestAnimationFrame(loop);
+function drawSprites() {
+  const objects=[];
+
+  for(const t of targets) if(t.alive) objects.push({...t,type:"target"});
+  for(const c of cats) if(!c.rescued) objects.push({...c,type:"cat"});
+  for(const c of crates) if(!c.opened) objects.push({...c,type:"crate"});
+
+  objects.sort((a,b)=>
+    Math.hypot(b.x-player.x,b.y-player.y)-
+    Math.hypot(a.x-player.x,a.y-player.y)
+  );
+
+  for(const o of objects) {
+    const dx=o.x-player.x,dy=o.y-player.y;
+    const distance=Math.hypot(dx,dy);
+    const angle=Math.atan2(dy,dx);
+    const diff=Math.atan2(Math.sin(angle-player.angle),Math.cos(angle-player.angle));
+    if(Math.abs(diff)>0.8 || distance>.9+castRay(angle).d+.1) continue;
+
+    const sx=W/2+(diff/1.15)*W;
+    const size=Math.min(H*1.3,H*.65/distance);
+    const sy=H*.48+size*.2;
+
+    if(o.type==="target") {
+      ctx.fillStyle=o.color;
+      ctx.fillRect(sx-size*.2,sy-size*.7,size*.4,size*.65);
+      ctx.fillStyle="#d8c1a1";
+      ctx.beginPath();
+      ctx.arc(sx,sy-size*.8,size*.16,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle="#302a25";
+      ctx.fillRect(sx-size*.12,sy-size*.88,size*.24,size*.05);
+      ctx.fillStyle="#fff";
+      ctx.font=Math.max(10,size*.15)+"px Arial";
+      ctx.textAlign="center";
+      ctx.fillText("TARGET",sx,sy-size*.98);
+    }
+
+    if(o.type==="cat") {
+      ctx.fillStyle="#d78a39";
+      ctx.beginPath();
+      ctx.arc(sx,sy-size*.35,size*.2,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle="#f1c27a";
+      ctx.beginPath();
+      ctx.moveTo(sx-size*.15,sy-size*.49);
+      ctx.lineTo(sx-size*.19,sy-size*.68);
+      ctx.lineTo(sx-size*.02,sy-size*.56);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sx+size*.15,sy-size*.49);
+      ctx.lineTo(sx+size*.19,sy-size*.68);
+      ctx.lineTo(sx+size*.02,sy-size*.56);
+      ctx.fill();
+      ctx.fillStyle="#222";
+      ctx.fillRect(sx-size*.08,sy-size*.38,size*.035,size*.035);
+      ctx.fillRect(sx+size*.05,sy-size*.38,size*.035,size*.035);
+      ctx.font=Math.max(10,size*.15)+"px Arial";
+      ctx.textAlign="center";
+      ctx.fillStyle="white";
+      ctx.fillText("CAT 🐈",sx,sy-size*.65);
+    }
+
+    if(o.type==="crate") {
+      ctx.fillStyle="#956b39";
+      ctx.fillRect(sx-size*.2,sy-size*.4,size*.4,size*.35);
+      ctx.strokeStyle="#d5ae65";
+      ctx.lineWidth=3;
+      ctx.strokeRect(sx-size*.2,sy-size*.4,size*.4,size*.35);
+      ctx.fillStyle="white";
+      ctx.font=Math.max(10,size*.13)+"px Arial";
+      ctx.textAlign="center";
+      ctx.fillText("SUPPLIES",sx,sy-size*.46);
+    }
+  }
 }
 
-function aimAt(e){
- const r=canvas.getBoundingClientRect();
- aim.x=(e.clientX-r.left)/r.width*W;
- aim.y=(e.clientY-r.top)/r.height*H;
+function drawWeapon() {
+  const color=weapons[selected].color;
+  ctx.save();
+  ctx.translate(W/2,H);
+  ctx.fillStyle="#262a2b";
+  ctx.fillRect(-55,-100,110,100);
+  ctx.fillStyle="#5c6261";
+  ctx.fillRect(-25,-155,50,80);
+  ctx.fillStyle="#24292a";
+  ctx.fillRect(-13,-190,26,45);
+  ctx.fillStyle=color;
+  ctx.fillRect(-12,-190,24,8);
+  ctx.restore();
 }
 
-canvas.addEventListener("pointermove",aimAt);
-canvas.addEventListener("pointerdown",e=>{
- aimAt(e);
- zap();
-});
-
-document.getElementById("fire").addEventListener("pointerdown",e=>{
- e.preventDefault();zap();
-});
-document.getElementById("reload").addEventListener("pointerdown",e=>{
- e.preventDefault();recharge();
-});
-
-function bindMove(id,key){
- let b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();touch[key]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
-  b.addEventListener(ev,()=>touch[key]=false);
- });
+function drawCrosshair() {
+  ctx.strokeStyle="white";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(W/2-10,H*.48);
+  ctx.lineTo(W/2+10,H*.48);
+  ctx.moveTo(W/2,H*.48-10);
+  ctx.lineTo(W/2,H*.48+10);
+  ctx.stroke();
 }
-bindMove("left","left");
-bindMove("right","right");
+
+function draw() {
+  if(!running) return;
+  movePlayer();
+  drawWorld();
+  drawSprites();
+  drawWeapon();
+  drawCrosshair();
+
+  for(const p of projectiles) p.life--;
+  projectiles=projectiles.filter(p=>p.life>0);
+
+  if(messageTimer>0) messageTimer--;
+  else document.getElementById("message").textContent="WASD to move • E to interact";
+
+  updateHUD();
+  requestAnimationFrame(draw);
+}
 
 window.addEventListener("keydown",e=>{
- keys[e.key]=true;
- if(e.key==="r")recharge();
+  const k=e.key.toLowerCase();
+  keys[k]=true;
+  if(k==="r") reload();
+  if(k==="e") rescue();
+  if("12345".includes(k)) selectWeapon(Number(k)-1);
 });
-window.addEventListener("keyup",e=>keys[e.key]=false);
 
-document.getElementById("start").onclick=startGame;
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-makeCats();
-makeEnemies();
-draw();
+canvas.addEventListener("click",()=>{
+  if(!running) return;
+  if(document.pointerLockElement!==canvas && !("ontouchstart" in window)) {
+    canvas.requestPointerLock?.();
+  }
+  fire();
+});
+
+document.addEventListener("mousemove",e=>{
+  if(document.pointerLockElement===canvas) {
+    player.angle+=e.movementX*.003;
+  }
+});
+
+let touchStart=null;
+canvas.addEventListener("touchstart",e=>{
+  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+
+canvas.addEventListener("touchmove",e=>{
+  if(!touchStart) return;
+  const t=e.touches[0];
+  player.angle+=(t.clientX-touchStart.x)*.006;
+  touchStart={x:t.clientX,y:t.clientY};
+},{passive:true});
+
+canvas.addEventListener("touchend",()=>touchStart=null);
+
+document.querySelectorAll("[data-key]").forEach(button=>{
+  const k=button.dataset.key;
+  button.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+  button.addEventListener("pointerup",()=>keys[k]=false);
+  button.addEventListener("pointerleave",()=>keys[k]=false);
+});
+
+document.getElementById("shootButton").addEventListener("pointerdown",e=>{
+  e.preventDefault();fire();
+});
+document.getElementById("reloadButton").addEventListener("pointerdown",e=>{
+  e.preventDefault();reload();
+});
+document.getElementById("interactButton").addEventListener("pointerdown",e=>{
+  e.preventDefault();rescue();
+});
+
 </script>
 </body>
 </html>
