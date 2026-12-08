@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snickers & Tobi: Cat Kingdom</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101018;
+  color: white;
+  font-family: monospace;
+  text-align: center;
+  overflow-x: hidden;
+}
+header {
+  padding: 15px;
+  background: #191923;
+  border-bottom: 4px solid #e9b949;
+}
+h1 {
+  color: #ffd45c;
+  margin: 5px;
+  font-size: clamp(20px, 5vw, 32px);
+  text-shadow: 3px 3px #7a351e;
+}
+header p { color: #c8c8d5; }
+#game-wrap {
+  width: min(960px, 100%);
+  margin: 15px auto;
+  padding: 8px;
+}
+#hud {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: #252535;
+  border: 3px solid #e9b949;
+  color: #ffe28b;
+  font-size: 14px;
+}
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #79c9f5;
+  border: 4px solid #e9b949;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+#message {
+  color: #ffe28b;
+  min-height: 28px;
+  padding: 8px;
+  font-weight: bold;
+}
+#controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px auto;
+  max-width: 600px;
+  touch-action: none;
+}
+.control-group { display: flex; gap: 10px; }
+.game-button {
+  background: #29293d;
+  color: white;
+  border: 3px solid #e9b949;
+  border-radius: 12px;
+  min-width: 65px;
+  min-height: 60px;
+  font-family: monospace;
+  font-size: 24px;
+  font-weight: bold;
+  touch-action: none;
+  user-select: none;
+}
+.game-button:active { background: #a45a27; }
+#jump { min-width: 105px; background: #7b352d; }
+#start, #restart {
+  padding: 12px 22px;
+  background: #d49b35;
+  border: 3px solid #ffe28b;
+  color: #17131a;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 8px;
+}
+.instructions {
+  max-width: 700px;
+  margin: 15px auto;
+  padding: 15px;
+  background: #191923;
+  border: 2px solid #45455a;
+  line-height: 1.7;
+  color: #ddd;
+}
+footer { color: #777; padding: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐾 SNICKERS & TOBI: CAT KINGDOM</h1>
+  <p>A pixel adventure through the Cat Kingdom!</p>
+</header>
+
+<div id="game-wrap">
+  <div id="hud">
+    <span>🐟 FISH: <b id="fish">0</b></span>
+    <span>❤️ LIVES: <b id="lives">3</b></span>
+    <span>⭐ SCORE: <b id="score">0</b></span>
+    <span>🌎 WORLD: <b id="world">1</b></span>
+  </div>
+
+  <canvas id="game" width="480" height="270"></canvas>
+  <div id="message">Press START to begin your adventure!</div>
+
+  <button id="start">▶ START GAME</button>
+  <button id="restart">↻ RESTART</button>
+
+  <div id="controls">
+    <div class="control-group">
+      <button class="game-button" id="left">◀</button>
+      <button class="game-button" id="right">▶</button>
+    </div>
+    <button class="game-button" id="jump">JUMP ⬆</button>
+  </div>
+
+  <div class="instructions">
+    <b>HOW TO PLAY</b><br>
+    ◀ ▶ Move Snickers around<br>
+    ⬆ Jump over enemies and gaps<br>
+    🐟 Collect golden fish for points<br>
+    🚩 Reach the flag to finish the level<br>
+    💻 Computer: Arrow keys or A/D to move, Space to jump
+  </div>
+</div>
+
+<footer>CAT HQ ARCADE • MADE FOR SNICKERS & TOBI</footer>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+const TILE = 24;
+
+let keys = {};
+let touch = {left:false, right:false, jump:false};
+let player, camera, fish, enemies, platforms, particles;
+let score = 0;
+let fishCount = 0;
+let lives = 3;
+let level = 1;
+let running = false;
+let gameOver = false;
+let won = false;
+let jumpReady = true;
+let worldWidth = 1900;
+let lastTime = 0;
+
+const hud = {
+  fish: document.getElementById("fish"),
+  lives: document.getElementById("lives"),
+  score: document.getElementById("score"),
+  world: document.getElementById("world")
+};
+
+const message = document.getElementById("message");
+
+function say(text) {
+  message.textContent = text;
+}
+
+function makeLevel() {
+  worldWidth = 1900 + (level - 1) * 350;
+
+  platforms = [
+    {x:0,y:230,w:400,h:40},
+    {x:450,y:230,w:300,h:40},
+    {x:800,y:230,w:350,h:40},
+    {x:1200,y:230,w:300,h:40},
+    {x:1550,y:230,w:400,h:40},
+    {x:260,y:175,w:100,h:16},
+    {x:540,y:165,w:110,h:16},
+    {x:700,y:120,w:90,h:16},
+    {x:900,y:175,w:110,h:16},
+    {x:1080,y:130,w:100,h:16},
+    {x:1330,y:165,w:120,h:16},
+    {x:1600,y:175,w:100,h:16}
+  ];
+
+  if (level >= 2) {
+    platforms.push(
+      {x:1850,y:160,w:120,h:16},
+      {x:2050,y:125,w:100,h:16},
+      {x:2250,y:180,w:150,h:16}
+    );
+  }
+
+  fish = [];
+  for (let x = 180; x < worldWidth - 180; x += 150) {
+    fish.push({
+      x:x,
+      y:145 - Math.sin(x/100)*30,
+      collected:false,
+      bob:Math.random()*6
+    });
+  }
+
+  enemies = [];
+  for (let x = 380; x < worldWidth - 200; x += 290) {
+    enemies.push({
+      x:x,
+      y:210,
+      start:x,
+      direction:1,
+      speed:0.5 + level*0.12,
+      alive:true
+    });
+  }
+
+  particles = [];
+
+  player = {
+    x:50,y:170,w:20,h:25,
+    vx:0,vy:0,
+    grounded:false,
+    invincible:0,
+    facing:1
+  };
+
+  camera = 0;
+}
+
+function resetGame() {
+  score = 0;
+  fishCount = 0;
+  lives = 3;
+  level = 1;
+  gameOver = false;
+  won = false;
+  running = true;
+  makeLevel();
+  updateHUD();
+  say("Adventure begins! Collect the fish!");
+  lastTime = performance.now();
+}
+
+function updateHUD() {
+  hud.fish.textContent = fishCount;
+  hud.lives.textContent = lives;
+  hud.score.textContent = score;
+  hud.world.textContent = level;
+}
+
+function rects(a,b) {
+  return a.x < b.x+b.w &&
+    a.x+a.w > b.x &&
+    a.y < b.y+b.h &&
+    a.y+a.h > b.y;
+}
+
+function addParticles(x,y,color) {
+  for (let i=0;i<8;i++) {
+    particles.push({
+      x:x,y:y,
+      vx:(Math.random()-.5)*3,
+      vy:(Math.random()-.5)*3,
+      life:25,
+      color:color
+    });
+  }
+}
+
+function update(dt) {
+  if (!running || gameOver || won) return;
+
+  const p = player;
+  const step = Math.min(dt/16.67, 2);
+
+  let moveLeft = keys.ArrowLeft || keys.a || touch.left;
+  let moveRight = keys.ArrowRight || keys.d || touch.right;
+  let jump = keys[" "] || keys.ArrowUp || keys.w || touch.jump;
+
+  p.vx = 0;
+
+  if (moveLeft) {
+    p.vx = -2.5;
+    p.facing = -1;
+  }
+  if (moveRight) {
+    p.vx = 2.5;
+    p.facing = 1;
+  }
+
+  if (jump && p.grounded && jumpReady) {
+    p.vy = -7.5;
+    p.grounded = false;
+    jumpReady = false;
+  }
+  if (!jump) jumpReady = true;
+
+  p.x += p.vx*step;
+  p.x = Math.max(0,Math.min(worldWidth-p.w,p.x));
+
+  p.vy += 0.38*step;
+  if (p.vy > 8) p.vy = 8;
+  p.y += p.vy*step;
+
+  p.grounded = false;
+
+  for (const plat of platforms) {
+    if (rects(p,plat) && p.vy >= 0 &&
+        p.y+p.h-p.vy*step <= plat.y+5) {
+      p.y = plat.y-p.h;
+      p.vy = 0;
+      p.grounded = true;
+    }
+  }
+
+  if (p.y > H+60) {
+    loseLife();
+  }
+
+  for (const f of fish) {
+    if (!f.collected && rects(p,{x:f.x-7,y:f.y-7,w:14,h:14})) {
+      f.collected = true;
+      fishCount++;
+      score += 100;
+      addParticles(f.x,f.y,"#ffdf45");
+      say("YUMMY! Golden fish collected!");
+    }
+  }
+
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    e.x += e.direction*e.speed*step;
+    if (e.x > e.start+45 || e.x < e.start-45) {
+      e.direction *= -1;
+    }
+
+    if (rects(p,{x:e.x,y:e.y,w:22,h:19})) {
+      if (p.vy > 1 && p.y+p.h < e.y+13) {
+        e.alive = false;
+        p.vy = -5;
+        score += 200;
+        addParticles(e.x,e.y,"#ff9a47");
+        say("ENEMY DEFEATED! +200 POINTS!");
+      } else if (p.invincible <= 0) {
+        loseLife();
+      }
+    }
+  }
+
+  if (p.invincible > 0) p.invincible -= step;
+
+  for (const part of particles) {
+    part.x += part.vx*step;
+    part.y += part.vy*step;
+    part.life -= step;
+  }
+  particles = particles.filter(part=>part.life>0);
+
+  camera = Math.max(0,Math.min(worldWidth-W,p.x-W/2));
+
+  if (p.x > worldWidth-85) {
+    nextLevel();
+  }
+
+  updateHUD();
+}
+
+function loseLife() {
+  lives--;
+  updateHUD();
+
+  if (lives <= 0) {
+    running = false;
+    gameOver = true;
+    say("GAME OVER! Press RESTART to try again.");
+    return;
+  }
+
+  player.x = Math.max(30,player.x-100);
+  player.y = 150;
+  player.vx = 0;
+  player.vy = 0;
+  player.invincible = 100;
+  say("OOPS! You lost a life. Keep going!");
+}
+
+function nextLevel() {
+  if (level >= 5) {
+    running = false;
+    won = true;
+    say("🏆 CAT KINGDOM SAVED! YOU ARE A LEGEND!");
+    score += 1000;
+    updateHUD();
+    return;
+  }
+
+  level++;
+  score += 500;
+  makeLevel();
+  updateHUD();
+  say("LEVEL " + level + "! THE ADVENTURE CONTINUES!");
+}
+
+function pixelRect(x,y,w,h,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x),Math.round(y),w,h);
+}
+
+function drawCat(x,y,orange=false) {
+  const fur = orange ? "#e98727" : "#77727a";
+  const dark = orange ? "#a64c1b" : "#37333d";
+  const white = "#f4eee4";
+
+  // Tail
+  pixelRect(x-5,y+13,7,5,fur);
+  pixelRect(x-7,y+10,5,5,dark);
+
+  // Ears
+  pixelRect(x+2,y,6,8,fur);
+  pixelRect(x+13,y,6,8,fur);
+  pixelRect(x+4,y+3,3,3,"#e99b9d");
+  pixelRect(x+14,y+3,3,3,"#e99b9d");
+
+  // Head and body
+  pixelRect(x+2,y+5,17,14,fur);
+  pixelRect(x+4,y+17,14,8,fur);
+
+  // Face
+  pixelRect(x+5,y+10,3,3,"#111");
+  pixelRect(x+13,y+10,3,3,"#111");
+  pixelRect(x+9,y+14,4,2,"#f49b9e");
+  pixelRect(x+6,y+17,9,3,white);
+
+  // Stripes for Snickers
+  if (!orange) {
+    pixelRect(x+7,y+5,3,4,dark);
+    pixelRect(x+14,y+5,3,4,dark);
+    pixelRect(x+9,y+19,3,3,dark);
+  } else {
+    pixelRect(x+8,y+6,3,3,"#b6531b");
+    pixelRect(x+14,y+6,3,3,"#b6531b");
+  }
+}
+
+function drawBackground() {
+  const gradient = ctx.createLinearGradient(0,0,0,H);
+  gradient.addColorStop(0,"#64b9ed");
+  gradient.addColorStop(1,"#d5f2ff");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,W,H);
+
+  // Sun
+  pixelRect(390-camera*.15,35,35,35,"#ffe77b");
+
+  // Clouds
+  for (let i=0;i<8;i++) {
+    let x = ((i*110-camera*.3)%(W+120)+W+120)%(W+120)-50;
+    pixelRect(x,35+(i%3)*22,38,10,"#fff");
+    pixelRect(x+8,27+(i%3)*22,22,10,"#fff");
+    pixelRect(x+25,35+(i%3)*22,22,10,"#fff");
+  }
+
+  // Distant hills
+  for (let i=0;i<7;i++) {
+    let x = i*100-camera*.5;
+    pixelRect(x,175,80,65,"#71ba77");
+    pixelRect(x+15,155,50,25,"#71ba77");
+  }
+}
+
+function drawGround() {
+  for (const p of platforms) {
+    let x = p.x-camera;
+    if (x > W || x+p.w < 0) continue;
+
+    pixelRect(x,p.y,p.w,p.h,"#99572e");
+    pixelRect(x,p.y,p.w,6,"#48a844");
+    pixelRect(x,p.y+6,p.w,3,"#83d34d");
+
+    for (let bx=x+8;bx<x+p.w-5;bx+=20) {
+      pixelRect(bx,p.y+15,5,5,"#c17a3c");
+      pixelRect(bx+9,p.y+28,4,4,"#663a27");
+    }
+  }
+}
+
+function drawFish(f) {
+  let x=f.x-camera;
+  let y=f.y+Math.sin(performance.now()/220+f.bob)*3;
+  pixelRect(x-5,y-3,12,8,"#ffbd37");
+  pixelRect(x+6,y-1,5,5,"#ffbd37");
+  pixelRect(x-8,y-1,5,5,"#f38d26");
+  pixelRect(x+2,y-1,2,2,"#30202a");
+  pixelRect(x-2,y+4,7,2,"#ffe78a");
+}
+
+function drawEnemy(e) {
+  let x=e.x-camera;
+  pixelRect(x+3,e.y+5,17,12,"#a65d39");
+  pixelRect(x,e.y+9,22,8,"#a65d39");
+  pixelRect(x+5,e.y+2,5,6,"#d68a4f");
+  pixelRect(x+14,e.y+2,5,6,"#d68a4f");
+  pixelRect(x+6,e.y+9,3,3,"#fff");
+  pixelRect(x+14,e.y+9,3,3,"#fff");
+  pixelRect(x+7,e.y+10,2,2,"#111");
+  pixelRect(x+15,e.y+10,2,2,"#111");
+}
+
+function drawFlag() {
+  let x=worldWidth-80-camera;
+  pixelRect(x,160,5,70,"#5b4631");
+  pixelRect(x+5,160,34,20,"#e34b48");
+  pixelRect(x+5,180,34,20,"#f8d34f");
+  pixelRect(x+5,200,34,20,"#e34b48");
+}
+
+function draw() {
+  drawBackground();
+  drawGround();
+
+  for (const f of fish) {
+    if (!f.collected && f.x-camera > -20 && f.x-camera < W+20) drawFish(f);
+  }
+
+  for (const e of enemies) {
+    if (e.alive && e.x-camera > -30 && e.x-camera < W+30) drawEnemy(e);
+  }
+
+  drawFlag();
+
+  for (const part of particles) {
+    ctx.globalAlpha = Math.max(0,part.life/25);
+    pixelRect(part.x-camera,part.y,4,4,part.color);
+  }
+  ctx.globalAlpha = 1;
+
+  if (player && (player.invincible <= 0 || Math.floor(performance.now()/100)%2===0)) {
+    drawCat(player.x-camera,player.y);
+  }
+
+  if (!running) {
+    ctx.fillStyle = "rgba(12,12,25,.55)";
+    ctx.fillRect(0,0,W,H);
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px monospace";
+    ctx.fillStyle = "#ffe28b";
+    if (won) {
+      ctx.fillText("CAT KINGDOM SAVED!",W/2,120);
+      ctx.font = "12px monospace";
+      ctx.fillText("YOU ARE THE CAT CHAMPION!",W/2,145);
+    } else if (gameOver) {
+      ctx.fillText("GAME OVER",W/2,120);
+      ctx.font = "12px monospace";
+      ctx.fillText("PRESS RESTART TO PLAY AGAIN",W/2,145);
+    } else {
+      ctx.fillText("CAT KINGDOM",W/2,120);
+      ctx.font = "12px monospace";
+      ctx.fillText("PRESS START TO PLAY",W/2,145);
+    }
+  }
+}
+
+function loop(now) {
+  let dt = now-lastTime;
+  lastTime = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function bindButton(id,property) {
+  const button = document.getElementById(id);
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    touch[property] = true;
+  });
+  button.addEventListener("pointerup",e=>{
+    e.preventDefault();
+    touch[property] = false;
+  });
+  button.addEventListener("pointerleave",()=>{
+    touch[property] = false;
+  });
+  button.addEventListener("pointercancel",()=>{
+    touch[property] = false;
+  });
+}
+
+bindButton("left","left");
+bindButton("right","right");
+bindButton("jump","jump");
+
+window.addEventListener("keydown",e=>{
+  if (["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key)) e.preventDefault();
+  keys[e.key] = true;
+});
+window.addEventListener("keyup",e=>{
+  keys[e.key] = false;
+});
+
+document.getElementById("start").addEventListener("click",()=>{
+  if (!running) resetGame();
+});
+
+document.getElementById("restart").addEventListener("click",resetGame);
+
+makeLevel();
+draw();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
