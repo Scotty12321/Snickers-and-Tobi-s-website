@@ -4,177 +4,462 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAT HQ | Arcade</title>
+<title>CAT HQ ARCADE</title>
 
 <style>
-* { box-sizing: border-box; }
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Nunito:wght@400;700;900&display=swap');
+
+:root {
+  --gold:#ffca45;
+  --red:#ff4545;
+  --dark:#090a10;
+  --panel:#151722;
+  --muted:#a6a8b5;
+}
+
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    background: #111;
-    color: white;
-    font-family: Arial, sans-serif;
-    text-align: center;
+  margin:0;
+  background:
+    radial-gradient(ellipse at top, #29213b 0%, #10111c 45%, #07080d 100%);
+  color:white;
+  font-family:Nunito,Arial,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
 }
+
+button { font-family:inherit; cursor:pointer; }
 
 header {
-    padding: 35px 15px;
-    background: linear-gradient(135deg,#292929,#111);
-    border-bottom: 3px solid #d4a017;
+  padding:24px 16px;
+  text-align:center;
+  border-bottom:1px solid #ffffff18;
+  background:#090a10cc;
+  position:relative;
 }
 
-h1 { color: #e4b52c; font-size: 38px; }
-h2 { color: #e4b52c; }
-p { color: #ccc; }
-
-button {
-    border: none;
-    border-radius: 10px;
-    padding: 13px 19px;
-    margin: 6px;
-    background: #8b1e1e;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    touch-action: manipulation;
+.logo {
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(25px,6vw,48px);
+  font-weight:900;
+  color:var(--gold);
+  text-shadow:0 0 18px #ffca4566;
+  letter-spacing:3px;
 }
 
-button:hover { background: #b52b2b; }
+.subtitle {
+  color:var(--muted);
+  margin-top:8px;
+  letter-spacing:3px;
+  font-size:12px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.small-button {
+  background:#222536;
+  color:white;
+  border:1px solid #ffffff20;
+  border-radius:12px;
+  padding:10px 16px;
+  font-weight:900;
+}
+
+.small-button:hover { border-color:var(--gold); }
 
 .container {
-    max-width: 1000px;
-    padding: 20px;
-    margin: auto;
+  width:min(1100px,94%);
+  margin:auto;
+  padding:28px 0 60px;
+}
+
+.hero {
+  text-align:center;
+  padding:30px 15px;
+}
+
+.hero h1 {
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(25px,5vw,42px);
+  margin:0 0 12px;
+}
+
+.hero p { color:var(--muted); }
+
+.gold { color:var(--gold); }
+.red { color:var(--red); }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:25px 0;
+}
+
+.stat {
+  background:linear-gradient(145deg,#202438,#11131d);
+  border:1px solid #ffffff16;
+  padding:17px 8px;
+  border-radius:17px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  font-family:Orbitron,sans-serif;
+  font-size:25px;
+  color:var(--gold);
+}
+
+.stat span {
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:2px;
+}
+
+.section-title {
+  font-family:Orbitron,sans-serif;
+  font-size:19px;
+  margin:35px 0 18px;
 }
 
 .games {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-    gap: 15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:17px;
 }
 
 .game-card {
-    background: #202020;
-    border: 1px solid #555;
-    border-radius: 15px;
-    padding: 20px;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,#22263b,#11131d);
+  border:1px solid #ffffff20;
+  border-radius:20px;
+  padding:22px;
+  transition:.2s;
 }
 
-.game-card .emoji { font-size: 48px; }
-
-.game-card button { width: 100%; }
-
-#gameArea {
-    display: none;
-    background: #202020;
-    border: 2px solid #d4a017;
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 25px;
+.game-card:hover {
+  transform:translateY(-6px);
+  border-color:var(--gold);
+  box-shadow:0 12px 35px #0008;
 }
 
-#playfield {
-    position: relative;
-    overflow: hidden;
-    background: #292929;
-    border-radius: 12px;
-    min-height: 260px;
-    margin: 15px 0;
-    padding: 15px;
+.game-icon {
+  font-size:48px;
+  margin-bottom:12px;
 }
 
-.score {
-    font-size: 22px;
-    color: #ffd45c;
-    font-weight: bold;
+.game-card h3 {
+  font-family:Orbitron,sans-serif;
+  font-size:17px;
+  margin:5px 0;
 }
 
-#fishField, #yarnField {
-    position: relative;
-    height: 260px;
-    overflow: hidden;
+.game-card p {
+  color:var(--muted);
+  min-height:40px;
+  font-size:14px;
 }
 
-.target {
-    position: absolute;
-    background: #383838;
-    border: 2px solid #d4a017;
-    border-radius: 50%;
-    font-size: 35px;
-    padding: 8px;
-    cursor: pointer;
+.play-button, .action-button {
+  border:0;
+  border-radius:12px;
+  padding:12px 18px;
+  font-weight:900;
+  color:#16120a;
+  background:linear-gradient(135deg,#ffe18a,#ffb82e);
+  box-shadow:0 4px 15px #ffca4533;
 }
 
-.memory-grid {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-    gap: 8px;
-    max-width: 400px;
-    margin: 20px auto;
+.play-button { width:100%; }
+
+.play-button:hover, .action-button:hover {
+  filter:brightness(1.12);
+  transform:scale(1.02);
 }
 
-.memory-card {
-    min-height: 75px;
-    font-size: 30px;
-    background: #383838;
-    border: 2px solid #d4a017;
-    padding: 5px;
+.game-screen {
+  display:none;
+  background:#11131e;
+  border:1px solid #ffffff22;
+  border-radius:22px;
+  padding:20px;
+  margin-top:25px;
+  box-shadow:0 15px 45px #0008;
 }
 
-.memory-card.matched {
-    background: #315b35;
+.game-screen.active { display:block; }
+
+.game-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
 }
 
-.track {
-    background: #444;
-    height: 28px;
-    border-radius: 20px;
-    margin: 15px 0;
-    overflow: hidden;
+.game-heading h2 {
+  font-family:Orbitron,sans-serif;
+  color:var(--gold);
 }
 
-.bar {
-    height: 100%;
-    width: 0%;
-    background: #d4a017;
-    transition: width .15s;
+.back-button {
+  background:#292d40;
+  color:white;
+  border:1px solid #ffffff22;
+  border-radius:10px;
+  padding:10px 15px;
+  font-weight:900;
+}
+
+.game-info {
+  display:flex;
+  justify-content:space-around;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:16px 0;
+}
+
+.info-box {
+  background:#22263a;
+  border-radius:12px;
+  padding:10px 18px;
+  text-align:center;
+  min-width:90px;
+}
+
+.info-box strong {
+  display:block;
+  color:var(--gold);
+  font-family:Orbitron,sans-serif;
+  font-size:20px;
+}
+
+.info-box span {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+.arena {
+  position:relative;
+  overflow:hidden;
+  min-height:300px;
+  background:
+    radial-gradient(circle at 50% 20%,#34395b,#171a2b 65%,#10111b);
+  border:2px solid #ffffff20;
+  border-radius:18px;
+  margin:15px 0;
+  touch-action:manipulation;
+}
+
+.arena:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(transparent 95%,#ffffff08 95%);
+  background-size:100% 8px;
+}
+
+.center-message {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  pointer-events:none;
+  color:#ffffffbb;
+  font-weight:900;
+}
+
+.controls {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:15px 0;
+}
+
+.action-button.secondary {
+  background:#30364d;
+  color:white;
+  box-shadow:none;
+}
+
+.action-button.danger {
+  background:linear-gradient(135deg,#ff7777,#e62e3e);
+  color:white;
+}
+
+.difficulty {
+  background:#22263a;
+  color:white;
+  border:1px solid #ffffff30;
+  padding:10px;
+  border-radius:10px;
+}
+
+.falling {
+  position:absolute;
+  font-size:35px;
+  border:0;
+  background:transparent;
+  padding:0;
+  z-index:2;
+  animation:wobble .7s infinite alternate;
+}
+
+@keyframes wobble {
+  from { transform:rotate(-12deg) scale(.95); }
+  to { transform:rotate(12deg) scale(1.08); }
 }
 
 .runner {
-    font-size: 45px;
-    position: absolute;
-    left: 35px;
-    bottom: 30px;
+  position:absolute;
+  bottom:35px;
+  left:35px;
+  font-size:48px;
+  z-index:3;
+  transition:bottom .15s;
 }
 
 .obstacle {
-    font-size: 35px;
-    position: absolute;
-    bottom: 30px;
-    right: -45px;
+  position:absolute;
+  bottom:35px;
+  right:-50px;
+  font-size:35px;
+  z-index:3;
 }
 
-#jumpField {
-    height: 210px;
-    position: relative;
-    overflow: hidden;
-    background: #333;
-    border-bottom: 5px solid #d4a017;
+.track {
+  position:absolute;
+  bottom:30px;
+  width:100%;
+  height:4px;
+  background:var(--gold);
+  opacity:.5;
 }
+
+.memory-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  max-width:500px;
+  margin:20px auto;
+}
+
+.memory-card {
+  aspect-ratio:1;
+  border:1px solid #ffffff25;
+  background:linear-gradient(145deg,#353b58,#202438);
+  border-radius:13px;
+  font-size:clamp(22px,6vw,38px);
+  color:white;
+  font-weight:900;
+}
+
+.memory-card.flipped, .memory-card.matched {
+  background:#51452b;
+  border-color:var(--gold);
+}
+
+.memory-card.matched { opacity:.5; }
+
+.quiz-box {
+  max-width:600px;
+  margin:20px auto;
+  text-align:center;
+}
+
+.quiz-question {
+  font-size:22px;
+  font-weight:900;
+  margin:25px 0;
+}
+
+.quiz-answer {
+  display:block;
+  width:100%;
+  margin:9px 0;
+  padding:15px;
+  background:#252a40;
+  border:1px solid #ffffff20;
+  color:white;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:900;
+}
+
+.quiz-answer:hover { border-color:var(--gold); }
+
+.progress {
+  height:14px;
+  background:#080910;
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0 15px;
+}
+
+.progress-fill {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  transition:width .2s;
+}
+
+.result {
+  text-align:center;
+  padding:25px;
+}
+
+.result .big { font-size:65px; }
+
+.result h2 {
+  color:var(--gold);
+  font-family:Orbitron,sans-serif;
+}
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#272b3c;
+  color:white;
+  padding:12px 20px;
+  border-radius:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:20;
+  border:1px solid var(--gold);
+}
+
+#toast.show { opacity:1; }
 
 footer {
-    padding: 25px;
-    margin-top: 40px;
-    background: #202020;
-    color: #aaa;
+  text-align:center;
+  color:#777d91;
+  padding:30px;
+  border-top:1px solid #ffffff15;
 }
 
-.hidden { display: none !important; }
-
 @media(max-width:500px) {
-    h1 { font-size: 30px; }
-    .memory-card { min-height: 60px; font-size: 25px; }
+  .stats { gap:6px; }
+  .stat { padding:12px 3px; }
+  .stat strong { font-size:19px; }
+  .game-screen { padding:12px; }
 }
 </style>
 </head>
@@ -182,484 +467,694 @@ footer {
 <body>
 
 <header>
-    <h1>🐾 CAT HQ ARCADE</h1>
-    <p>THE OFFICIAL SNICKERS & TOBI GAMING CENTER</p>
-    <p>Six games. Two cats. Unlimited chaos.</p>
+  <div class="logo">🐾 CAT HQ ARCADE</div>
+  <div class="subtitle">THE OFFICIAL SNICKERS & TOBI GAME CENTER</div>
+  <div class="topbar">
+    <button class="small-button" onclick="toggleSound()" id="soundButton">🔊 SOUND ON</button>
+    <button class="small-button" onclick="showHome()">🏠 HOME</button>
+    <button class="small-button" onclick="showScores()">🏆 SCORES</button>
+  </div>
 </header>
 
-<div class="container">
+<main class="container">
 
-<div id="menu">
-    <h2>🎮 SELECT YOUR GAME</h2>
+<section id="home">
+  <div class="hero">
+    <h1>WELCOME TO THE <span class="gold">ARCADE</span></h1>
+    <p>Six games. Two cats. Unlimited chaos.</p>
+    <p>Choose your game and prove your skills.</p>
+  </div>
 
-    <div class="games">
-
-        <div class="game-card">
-            <div class="emoji">🐟</div>
-            <h2>Fish Catcher</h2>
-            <p>Catch as many fish as possible in 20 seconds!</p>
-            <button onclick="startFish()">PLAY</button>
-        </div>
-
-        <div class="game-card">
-            <div class="emoji">📦</div>
-            <h2>Box Jump</h2>
-            <p>Jump over boxes and survive as long as possible!</p>
-            <button onclick="startJump()">PLAY</button>
-        </div>
-
-        <div class="game-card">
-            <div class="emoji">🧶</div>
-            <h2>Yarn Collector</h2>
-            <p>Collect the falling yarn before time runs out!</p>
-            <button onclick="startYarn()">PLAY</button>
-        </div>
-
-        <div class="game-card">
-            <div class="emoji">🏁</div>
-            <h2>Snickers vs Tobi</h2>
-            <p>Race the two cats to the finish line!</p>
-            <button onclick="startRace()">PLAY</button>
-        </div>
-
-        <div class="game-card">
-            <div class="emoji">🧠</div>
-            <h2>Cat Memory</h2>
-            <p>Find all the matching pairs!</p>
-            <button onclick="startMemory()">PLAY</button>
-        </div>
-
-        <div class="game-card">
-            <div class="emoji">❓</div>
-            <h2>Cat Quiz</h2>
-            <p>How well do you know Snickers and Tobi?</p>
-            <button onclick="startQuiz()">PLAY</button>
-        </div>
-
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalScore">0</strong>
+      <span>TOTAL POINTS</span>
     </div>
-</div>
+    <div class="stat">
+      <strong id="gamesPlayed">0</strong>
+      <span>GAMES PLAYED</span>
+    </div>
+    <div class="stat">
+      <strong id="bestScore">0</strong>
+      <span>BEST SCORE</span>
+    </div>
+  </div>
 
-<div id="gameArea">
+  <h2 class="section-title">🎮 SELECT YOUR GAME</h2>
+
+  <div class="games">
+    <div class="game-card">
+      <div class="game-icon">🐟</div>
+      <h3>FISH FRENZY</h3>
+      <p>Catch as many fish as possible before the timer runs out.</p>
+      <button class="play-button" onclick="startFish()">PLAY NOW →</button>
+    </div>
+
+    <div class="game-card">
+      <div class="game-icon">🐈</div>
+      <h3>BOX JUMP</h3>
+      <p>Help the cat jump over boxes. How far can you get?</p>
+      <button class="play-button" onclick="startJump()">PLAY NOW →</button>
+    </div>
+
+    <div class="game-card">
+      <div class="game-icon">🧶</div>
+      <h3>YARN RUSH</h3>
+      <p>Collect falling yarn balls. Build combos for bonus points.</p>
+      <button class="play-button" onclick="startYarn()">PLAY NOW →</button>
+    </div>
+
+    <div class="game-card">
+      <div class="game-icon">🏁</div>
+      <h3>SNICKERS VS TOBI</h3>
+      <p>Pick a cat and race your way to victory.</p>
+      <button class="play-button" onclick="startRace()">PLAY NOW →</button>
+    </div>
+
+    <div class="game-card">
+      <div class="game-icon">🧠</div>
+      <h3>CAT MEMORY</h3>
+      <p>Match all the pairs. Test your memory.</p>
+      <button class="play-button" onclick="startMemory()">PLAY NOW →</button>
+    </div>
+
+    <div class="game-card">
+      <div class="game-icon">❓</div>
+      <h3>CAT QUIZ</h3>
+      <p>How much do you really know about Snickers and Tobi?</p>
+      <button class="play-button" onclick="startQuiz()">PLAY NOW →</button>
+    </div>
+  </div>
+</section>
+
+<section id="scores" class="game-screen">
+  <div class="game-heading">
+    <h2>🏆 YOUR RECORDS</h2>
+    <button class="back-button" onclick="showHome()">← BACK</button>
+  </div>
+  <div id="scoreList"></div>
+  <div class="controls">
+    <button class="action-button danger" onclick="resetScores()">RESET RECORDS</button>
+  </div>
+</section>
+
+<section id="gameScreen" class="game-screen">
+  <div class="game-heading">
     <h2 id="gameTitle">GAME</h2>
-    <p id="instructions"></p>
-    <div id="gameContent"></div>
-    <button onclick="backToMenu()">⬅ BACK TO ARCADE</button>
-</div>
+    <button class="back-button" onclick="showHome()">← ARCADE</button>
+  </div>
 
-</div>
+  <div class="game-info">
+    <div class="info-box">
+      <strong id="score">0</strong>
+      <span>SCORE</span>
+    </div>
+    <div class="info-box">
+      <strong id="timer">--</strong>
+      <span>TIME</span>
+    </div>
+    <div class="info-box">
+      <strong id="combo">x1</strong>
+      <span>COMBO</span>
+    </div>
+  </div>
+
+  <div id="gameContent"></div>
+</section>
+
+</main>
 
 <footer>
-    🐾 CAT HQ ARCADE | Snickers & Tobi
-    <p>Powered by paws and chaos.</p>
-    <a href="index.html" style="color:#e4b52c">Return to Main Website</a>
+  CAT HQ ARCADE © 2026<br>
+  <span class="gold">Powered by Snickers & Tobi</span>
 </footer>
 
+<div id="toast"></div>
+
 <script>
-let timers = [];
+/* ===================================
+   CAT HQ ARCADE ENGINE
+=================================== */
+
+let total = Number(localStorage.getItem("catTotal") || 0);
+let played = Number(localStorage.getItem("catPlayed") || 0);
+let best = Number(localStorage.getItem("catBest") || 0);
+let records = JSON.parse(localStorage.getItem("catRecords") || "{}");
+
+let soundOn = true;
 let score = 0;
+let seconds = 0;
+let combo = 1;
 let running = false;
+let timers = [];
+let currentGame = "";
+let audioContext;
 
-function clearGames() {
-    timers.forEach(clearInterval);
-    timers.forEach(clearTimeout);
-    timers = [];
-    running = false;
+const $ = id => document.getElementById(id);
+
+function updateStats() {
+  $("totalScore").textContent = total;
+  $("gamesPlayed").textContent = played;
+  $("bestScore").textContent = best;
+  localStorage.setItem("catTotal", total);
+  localStorage.setItem("catPlayed", played);
+  localStorage.setItem("catBest", best);
+  localStorage.setItem("catRecords", JSON.stringify(records));
 }
 
-function timer(fn, ms) {
-    let t = setInterval(fn, ms);
-    timers.push(t);
-    return t;
+function sound(freq=500, duration=.08) {
+  if (!soundOn) return;
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.frequency.value = freq;
+    gain.gain.value = .07;
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+    oscillator.stop(audioContext.currentTime+duration);
+  } catch(e) {}
 }
 
-function delay(fn, ms) {
-    let t = setTimeout(fn, ms);
-    timers.push(t);
-    return t;
+function toggleSound() {
+  soundOn = !soundOn;
+  $("soundButton").textContent = soundOn ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+  sound();
 }
 
-function openGame(title, instructions) {
-    clearGames();
-    document.getElementById("menu").style.display = "none";
-    document.getElementById("gameArea").style.display = "block";
-    document.getElementById("gameTitle").textContent = title;
-    document.getElementById("instructions").textContent = instructions;
-    document.getElementById("gameContent").innerHTML = "";
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),1600);
 }
 
-function backToMenu() {
-    clearGames();
-    document.getElementById("gameArea").style.display = "none";
-    document.getElementById("menu").style.display = "block";
+function clearTimers() {
+  timers.forEach(t=>clearInterval(t));
+  timers.forEach(t=>clearTimeout(t));
+  timers = [];
+  running = false;
 }
 
-function finish(message) {
-    clearGames();
-    document.getElementById("gameContent").innerHTML +=
-        `<h2>${message}</h2><button onclick="backToMenu()">PLAY ANOTHER GAME</button>`;
+function showHome() {
+  clearTimers();
+  $("home").style.display = "block";
+  $("scores").classList.remove("active");
+  $("gameScreen").classList.remove("active");
+  updateStats();
 }
 
-// FISH CATCHER
+function showScores() {
+  clearTimers();
+  $("home").style.display = "none";
+  $("gameScreen").classList.remove("active");
+  $("scores").classList.add("active");
+
+  let html = "";
+  const names = ["fish","jump","yarn","race","memory","quiz"];
+  const labels = ["Fish Frenzy","Box Jump","Yarn Rush","Snickers vs Tobi","Cat Memory","Cat Quiz"];
+
+  names.forEach((name,i)=>{
+    html += `<div class="info-box" style="margin:10px 0;text-align:left">
+      <strong style="font-size:17px">${labels[i]}</strong>
+      <span>BEST: ${records[name] || 0} POINTS</span>
+    </div>`;
+  });
+
+  $("scoreList").innerHTML = html;
+}
+
+function resetScores() {
+  if (!confirm("Reset all your arcade records?")) return;
+  total = 0;
+  played = 0;
+  best = 0;
+  records = {};
+  updateStats();
+  showScores();
+  toast("Records reset!");
+}
+
+function openGame(title,name) {
+  clearTimers();
+  currentGame = name;
+  score = 0;
+  combo = 1;
+  seconds = 0;
+  running = true;
+
+  $("home").style.display = "none";
+  $("scores").classList.remove("active");
+  $("gameScreen").classList.add("active");
+  $("gameTitle").textContent = title;
+  $("gameContent").innerHTML = "";
+  updateGameInfo();
+}
+
+function updateGameInfo() {
+  $("score").textContent = score;
+  $("timer").textContent = seconds || "--";
+  $("combo").textContent = "x" + combo;
+}
+
+function addPoints(amount) {
+  score += amount * combo;
+  sound(600 + Math.min(combo*60,600));
+  updateGameInfo();
+}
+
+function finishGame(message="GAME OVER") {
+  if (!running) return;
+  clearTimers();
+
+  total += score;
+  played++;
+  best = Math.max(best,score);
+  records[currentGame] = Math.max(records[currentGame] || 0,score);
+  updateStats();
+
+  $("gameContent").innerHTML = `
+    <div class="result">
+      <div class="big">🏆</div>
+      <h2>${message}</h2>
+      <h1 class="gold">${score} POINTS</h1>
+      <p>Personal best: ${records[currentGame]}</p>
+      <button class="action-button" onclick="replayGame()">PLAY AGAIN</button>
+      <button class="action-button secondary" onclick="showHome()">ARCADE HOME</button>
+    </div>`;
+  sound(850,.25);
+}
+
+function replayGame() {
+  const game = currentGame;
+  const starts = {
+    fish:startFish,
+    jump:startJump,
+    yarn:startYarn,
+    race:startRace,
+    memory:startMemory,
+    quiz:startQuiz
+  };
+  starts[game]();
+}
+
+/* ===================================
+   FISH FRENZY
+=================================== */
+
 function startFish() {
-    openGame("🐟 FISH CATCHER", "Tap the fish! You have 20 seconds.");
-    score = 0;
-    running = true;
+  openGame("🐟 FISH FRENZY","fish");
+  seconds = 25;
+  updateGameInfo();
 
-    document.getElementById("gameContent").innerHTML = `
-        <div class="score">Score: <span id="points">0</span></div>
-        <p>Time: <span id="time">20</span></p>
-        <div id="fishField"></div>
-    `;
+  $("gameContent").innerHTML = `
+    <p style="text-align:center;color:#a6a8b5">
+      TAP THE FISH! Gold fish are worth 5 points!
+    </p>
+    <div class="arena" id="fishArena">
+      <div class="center-message" id="fishMessage">GET READY!</div>
+    </div>
+    <div class="controls">
+      <button class="action-button" onclick="startFishRound()">START FISHING</button>
+    </div>`;
 
-    let time = 20;
-    let field = document.getElementById("fishField");
-
-    function spawnFish() {
-        if (!running) return;
-
-        let fish = document.createElement("button");
-        fish.className = "target";
-        fish.textContent = "🐟";
-        fish.style.left = Math.random() * 80 + "%";
-        fish.style.top = Math.random() * 75 + "%";
-
-        fish.onclick = () => {
-            if (!running) return;
-            score++;
-            document.getElementById("points").textContent = score;
-            fish.remove();
-        };
-
-        field.appendChild(fish);
-        delay(() => fish.remove(), 1600);
-    }
-
-    spawnFish();
-    timer(spawnFish, 700);
-
-    timer(() => {
-        time--;
-        document.getElementById("time").textContent = time;
-        if (time <= 0) finish("🐟 Final score: " + score);
-    }, 1000);
+  $("fishMessage").textContent = "Press START FISHING!";
 }
 
-// BOX JUMP
+function startFishRound() {
+  if (!running) return;
+  const arena = $("fishArena");
+  arena.innerHTML = "";
+
+  let spawn = setInterval(()=>{
+    if (!running) return;
+
+    const fish = document.createElement("button");
+    const gold = Math.random() < .15;
+    fish.className = "falling";
+    fish.textContent = gold ? "🐠" : "🐟";
+    fish.style.left = Math.random()*85 + "%";
+    fish.style.top = "-40px";
+    fish.style.color = "white";
+    arena.appendChild(fish);
+
+    let y = -40;
+    let fall = setInterval(()=>{
+      if (!running) { clearInterval(fall); return; }
+      y += 3 + Math.random()*3;
+      fish.style.top = y+"px";
+      if (y > arena.clientHeight) {
+        clearInterval(fall);
+        fish.remove();
+      }
+    },35);
+
+    fish.onclick = ()=>{
+      if (!running) return;
+      clearInterval(fall);
+      addPoints(gold ? 5 : 1);
+      fish.textContent = gold ? "✨" : "💥";
+      fish.style.pointerEvents = "none";
+      setTimeout(()=>fish.remove(),200);
+    };
+  },650);
+
+  timers.push(spawn);
+
+  let clock = setInterval(()=>{
+    seconds--;
+    updateGameInfo();
+    if (seconds <= 0) finishGame("FISHING COMPLETE!");
+  },1000);
+  timers.push(clock);
+}
+
+/* ===================================
+   BOX JUMP
+=================================== */
+
 function startJump() {
-    openGame("📦 BOX JUMP", "Tap JUMP to leap over the boxes!");
-    running = true;
-    score = 0;
+  openGame("🐈 BOX JUMP","jump");
 
-    document.getElementById("gameContent").innerHTML = `
-        <div class="score">Score: <span id="jumpScore">0</span></div>
-        <div id="jumpField">
-            <div class="runner" id="runner">🐈</div>
-            <div class="obstacle" id="obstacle">📦</div>
-        </div>
-        <button id="jumpButton">⬆ JUMP</button>
-    `;
+  $("gameContent").innerHTML = `
+    <p style="text-align:center;color:#a6a8b5">
+      Jump over the boxes. Every obstacle you pass earns points!
+    </p>
+    <div class="arena" id="jumpArena">
+      <div class="track"></div>
+      <div class="runner" id="runner">🐈</div>
+      <div class="obstacle" id="obstacle">📦</div>
+    </div>
+    <div class="controls">
+      <button class="action-button" onclick="jump()">⬆️ JUMP!</button>
+      <button class="action-button secondary" onclick="jump()">SPACE</button>
+    </div>`;
 
-    let runner = document.getElementById("runner");
-    let obstacle = document.getElementById("obstacle");
-    let field = document.getElementById("jumpField");
-    let jumping = false;
-    let position = 0;
-    let speed = 4;
+  let arena = $("jumpArena");
+  let obstacle = $("obstacle");
+  let runner = $("runner");
+  let position = 0;
+  let jumping = false;
+  let speed = 5;
 
-    function jump() {
-        if (!running || jumping) return;
-        jumping = true;
-        runner.style.transform = "translateY(-85px)";
-        delay(() => {
-            jumping = false;
-            runner.style.transform = "translateY(0)";
-        }, 550);
+  window.jump = ()=>{
+    if (!running || jumping) return;
+    jumping = true;
+    runner.style.bottom = "125px";
+    sound(400,.1);
+    setTimeout(()=>{
+      runner.style.bottom = "35px";
+      jumping = false;
+    },450);
+  };
+
+  let keyHandler = e=>{
+    if (e.code === "Space" || e.code === "ArrowUp") {
+      e.preventDefault();
+      jump();
+    }
+  };
+  document.addEventListener("keydown",keyHandler);
+  timers.push(setInterval(()=>{
+    if (!running) return;
+    position += speed;
+    obstacle.style.right = position+"px";
+
+    if (position > arena.clientWidth+45) {
+      position = 0;
+      score += 2;
+      speed = Math.min(speed+.2,11);
+      updateGameInfo();
     }
 
-    document.getElementById("jumpButton").onclick = jump;
+    let obstacleX = arena.clientWidth-position;
+    if (obstacleX < 95 && obstacleX > 25 && !jumping) {
+      finishGame("BOX COLLISION!");
+    }
+  },30));
 
-    let keyHandler = e => {
-        if (e.code === "Space" || e.code === "ArrowUp") {
-            e.preventDefault();
-            jump();
-        }
-    };
+  timers.push(setInterval(()=>{
+    if (!running) return;
+    score++;
+    updateGameInfo();
+  },1800));
 
-    document.addEventListener("keydown", keyHandler);
-    timers.push(() => document.removeEventListener("keydown", keyHandler));
-
-    timer(() => {
-        if (!running) return;
-
-        position += speed;
-        obstacle.style.right = position + "px";
-
-        if (position > field.clientWidth + 40) {
-            position = 0;
-            score++;
-            speed = Math.min(9, speed + 0.3);
-            document.getElementById("jumpScore").textContent = score;
-        }
-
-        let a = runner.getBoundingClientRect();
-        let b = obstacle.getBoundingClientRect();
-
-        if (!jumping &&
-            a.right > b.left + 10 &&
-            a.left < b.right - 10 &&
-            a.bottom > b.top + 12) {
-            finish("💥 GAME OVER! Score: " + score);
-        }
-    }, 30);
+  timers.push(setTimeout(()=>document.removeEventListener("keydown",keyHandler),999999));
 }
 
-// YARN COLLECTOR
+/* ===================================
+   YARN RUSH
+=================================== */
+
 function startYarn() {
-    openGame("🧶 YARN COLLECTOR", "Tap the falling yarn! You have 20 seconds.");
-    score = 0;
-    running = true;
+  openGame("🧶 YARN RUSH","yarn");
+  seconds = 25;
+  updateGameInfo();
 
-    document.getElementById("gameContent").innerHTML = `
-        <div class="score">Yarn: <span id="yarnScore">0</span></div>
-        <p>Time: <span id="yarnTime">20</span></p>
-        <div id="yarnField"></div>
-    `;
+  $("gameContent").innerHTML = `
+    <p style="text-align:center;color:#a6a8b5">
+      Tap the yarn balls. Don't let them escape!
+    </p>
+    <div class="arena" id="yarnArena">
+      <div class="center-message">READY TO COLLECT?</div>
+    </div>
+    <div class="controls">
+      <button class="action-button" onclick="startYarnRound()">START COLLECTING</button>
+    </div>`;
 
-    let time = 20;
-    let field = document.getElementById("yarnField");
+  window.startYarnRound = ()=>{
+    if (!running) return;
+    $("yarnArena").innerHTML = "";
 
-    function spawnYarn() {
-        if (!running) return;
+    let spawn = setInterval(()=>{
+      if (!running) return;
+      const yarn = document.createElement("button");
+      yarn.className = "falling";
+      yarn.textContent = ["🧶","🧵","🧶","✨"][Math.floor(Math.random()*4)];
+      yarn.style.left = Math.random()*85+"%";
+      yarn.style.top = "-40px";
+      $("yarnArena").appendChild(yarn);
 
-        let yarn = document.createElement("button");
-        yarn.className = "target";
-        yarn.textContent = "🧶";
-        yarn.style.left = Math.random() * 80 + "%";
-        yarn.style.top = Math.random() * 75 + "%";
+      let y = -40;
+      let fall = setInterval(()=>{
+        if (!running) { clearInterval(fall); return; }
+        y += 4;
+        yarn.style.top = y+"px";
+        if (y > $("yarnArena").clientHeight) {
+          clearInterval(fall);
+          yarn.remove();
+          combo = 1;
+          updateGameInfo();
+        }
+      },35);
 
-        yarn.onclick = () => {
-            if (!running) return;
-            score++;
-            document.getElementById("yarnScore").textContent = score;
-            yarn.remove();
-        };
+      yarn.onclick = ()=>{
+        clearInterval(fall);
+        combo = Math.min(combo+1,8);
+        addPoints(1);
+        yarn.remove();
+      };
+    },550);
 
-        field.appendChild(yarn);
-        delay(() => yarn.remove(), 1400);
-    }
+    timers.push(spawn);
 
-    spawnYarn();
-    timer(spawnYarn, 650);
-
-    timer(() => {
-        time--;
-        document.getElementById("yarnTime").textContent = time;
-        if (time <= 0) finish("🧶 You collected " + score + " yarn balls!");
-    }, 1000);
+    let clock = setInterval(()=>{
+      seconds--;
+      updateGameInfo();
+      if (seconds <= 0) finishGame("YARN MASTER!");
+    },1000);
+    timers.push(clock);
+  };
 }
 
-// SNICKERS VS TOBI RACE
+/* ===================================
+   SNICKERS VS TOBI RACE
+=================================== */
+
 function startRace() {
-    openGame("🏁 SNICKERS VS TOBI", "Tap your cat's button to move them forward!");
+  openGame("🏁 SNICKERS VS TOBI","race");
 
-    let snickers = 0;
-    let tobi = 0;
+  $("gameContent").innerHTML = `
+    <p style="text-align:center;color:#a6a8b5">
+      Choose your racer. Tap your button to move!
+    </p>
+    <div class="arena" style="padding:20px">
+      <h3>🐈 SNICKERS</h3>
+      <div class="progress"><div class="progress-fill" id="snickProgress"></div></div>
+      <h3>🍊 TOBI</h3>
+      <div class="progress"><div class="progress-fill" id="tobiProgress"></div></div>
+      <div style="text-align:center;font-size:35px;margin-top:30px">🏁 🏆 🏁</div>
+    </div>
+    <div class="controls">
+      <button class="action-button" onclick="raceMove('snick')">🐈 SNICKERS RUN!</button>
+      <button class="action-button secondary" onclick="raceMove('tobi')">🍊 TOBI RUN!</button>
+    </div>
+    <p id="raceStatus" style="text-align:center;color:var(--gold)">Pick a cat to race!</p>`;
 
-    document.getElementById("gameContent").innerHTML = `
-        <h3>👑 Snickers</h3>
-        <div class="track"><div class="bar" id="snickersBar"></div></div>
-        <button id="snickersButton">SNICKERS RUN!</button>
+  let snick = 0;
+  let tobi = 0;
 
-        <h3>🍊 Tobi</h3>
-        <div class="track"><div class="bar" id="tobiBar"></div></div>
-        <button id="tobiButton">TOBI RUN!</button>
+  window.raceMove = cat=>{
+    if (!running) return;
+    if (cat === "snick") snick += 7+Math.random()*8;
+    else tobi += 7+Math.random()*8;
 
-        <h2 id="raceStatus">FIRST TO 100 WINS!</h2>
-    `;
+    snick = Math.min(100,snick);
+    tobi = Math.min(100,tobi);
 
-    document.getElementById("snickersButton").onclick = () => {
-        if (!running) return;
-        snickers = Math.min(100, snickers + 8);
-        document.getElementById("snickersBar").style.width = snickers + "%";
-        checkRace();
-    };
+    $("snickProgress").style.width = snick+"%";
+    $("tobiProgress").style.width = tobi+"%";
+    addPoints(1);
 
-    document.getElementById("tobiButton").onclick = () => {
-        if (!running) return;
-        tobi = Math.min(100, tobi + 8);
-        document.getElementById("tobiBar").style.width = tobi + "%";
-        checkRace();
-    };
-
-    function checkRace() {
-        if (snickers >= 100 || tobi >= 100) {
-            let winner = snickers >= 100 ? "👑 SNICKERS" : "🍊 TOBI";
-            finish(winner + " WINS THE RACE!");
-        }
+    if (snick >= 100 || tobi >= 100) {
+      let winner = snick >= 100 ? "SNICKERS" : "TOBI";
+      finishGame(winner+" WINS!");
     }
-
-    running = true;
+  };
 }
 
-// CAT MEMORY
+/* ===================================
+   CAT MEMORY
+=================================== */
+
 function startMemory() {
-    openGame("🧠 CAT MEMORY", "Find all eight matching pairs!");
+  openGame("🧠 CAT MEMORY","memory");
 
-    let symbols = ["🐈","🐈","🐱","🐱","🐟","🐟","🧶","🧶",
-                   "📦","📦","🐾","🐾","🍊","🍊","👑","👑"];
+  const symbols = ["🐈","🐈","🍊","🍊","🐟","🐟","🧶","🧶",
+                   "🐾","🐾","🥛","🥛","🐭","🐭","🧺","🧺"];
+  symbols.sort(()=>Math.random()-.5);
 
-    symbols.sort(() => Math.random() - 0.5);
+  let first = null;
+  let locked = false;
+  let matches = 0;
+  let moves = 0;
 
-    let first = null;
-    let locked = false;
-    let matches = 0;
-    let moves = 0;
+  $("gameContent").innerHTML = `
+    <p style="text-align:center;color:#a6a8b5">
+      Find all eight matching pairs!
+    </p>
+    <p style="text-align:center">MOVES: <strong id="moves">0</strong></p>
+    <div class="memory-grid" id="memoryGrid"></div>`;
 
-    document.getElementById("gameContent").innerHTML = `
-        <p class="score">Pairs: <span id="pairs">0</span>/8</p>
-        <p>Moves: <span id="moves">0</span></p>
-        <div class="memory-grid" id="memoryGrid"></div>
-    `;
+  symbols.forEach((symbol,i)=>{
+    let card = document.createElement("button");
+    card.className = "memory-card";
+    card.textContent = "❔";
+    card.dataset.symbol = symbol;
+    card.onclick = ()=>{
+      if (!running || locked || card.classList.contains("matched") ||
+          card.classList.contains("flipped")) return;
 
-    let grid = document.getElementById("memoryGrid");
+      card.textContent = symbol;
+      card.classList.add("flipped");
+      sound(500);
 
-    symbols.forEach(symbol => {
-        let card = document.createElement("button");
-        card.className = "memory-card";
-        card.textContent = "❔";
-        card.dataset.symbol = symbol;
+      if (!first) {
+        first = card;
+        return;
+      }
 
-        card.onclick = () => {
-            if (!running || locked || card.classList.contains("matched") ||
-                card === first) return;
+      moves++;
+      $("moves").textContent = moves;
 
-            card.textContent = symbol;
-
-            if (!first) {
-                first = card;
-                return;
-            }
-
-            moves++;
-            document.getElementById("moves").textContent = moves;
-
-            if (first.dataset.symbol === symbol) {
-                first.classList.add("matched");
-                card.classList.add("matched");
-                matches++;
-                document.getElementById("pairs").textContent = matches;
-                first = null;
-
-                if (matches === 8) {
-                    finish("🎉 YOU FOUND ALL THE PAIRS IN " + moves + " MOVES!");
-                }
-            } else {
-                locked = true;
-                let previous = first;
-                first = null;
-
-                delay(() => {
-                    previous.textContent = "❔";
-                    card.textContent = "❔";
-                    locked = false;
-                }, 800);
-            }
-        };
-
-        grid.appendChild(card);
-    });
-
-    running = true;
+      if (first.dataset.symbol === symbol) {
+        first.classList.add("matched");
+        card.classList.add("matched");
+        first = null;
+        matches++;
+        addPoints(10);
+        if (matches === 8) finishGame("MEMORY CHAMPION!");
+      } else {
+        locked = true;
+        let old = first;
+        first = null;
+        setTimeout(()=>{
+          old.textContent = "❔";
+          card.textContent = "❔";
+          old.classList.remove("flipped");
+          card.classList.remove("flipped");
+          locked = false;
+        },800);
+      }
+    };
+    $("memoryGrid").appendChild(card);
+  });
 }
 
-// CAT QUIZ
+/* ===================================
+   CAT QUIZ
+=================================== */
+
+const questions = [
+  ["Who is the OG cat?",["Snickers","Tobi","A random dog"],0],
+  ["What color is Tobi?",["Purple","Orange","Blue"],1],
+  ["What kind of fur does Snickers have?",["Tabby","Pink","Polka dot"],0],
+  ["Who is the newer cat?",["Snickers","Tobi","Both"],1],
+  ["What do Snickers and Tobi do together?",["Play-fight","Build computers","Drive cars"],0],
+  ["What is Snickers known as?",["The rookie","The OG","The banana"],1],
+  ["Which cat is orange?",["Snickers","Tobi","Neither"],1],
+  ["What is a cat's favorite toy here?",["Yarn","A spreadsheet","A shoe"],0],
+  ["Who was here first?",["Snickers","Tobi","A goldfish"],0],
+  ["What is this website about?",["Cats","Rocket science","Pizza delivery"],0],
+  ["Which cat is the new addition?",["Tobi","Snickers","A penguin"],0],
+  ["What should you do if a cat is napping?",["Let it nap","Start a drum solo","Give it homework"],0]
+];
+
 function startQuiz() {
-    openGame("❓ CAT QUIZ", "Choose the correct answer!");
+  openGame("❓ CAT QUIZ","quiz");
+  let index = 0;
+  let correct = 0;
+  let shuffled = [...questions].sort(()=>Math.random()-.5).slice(0,8);
 
-    let questions = [
-        {
-            q: "Who is the original Cat HQ cat?",
-            a: ["Snickers","Tobi","Both","Neither"],
-            correct: 0
-        },
-        {
-            q: "What color is Tobi?",
-            a: ["Black","Orange","White","Purple"],
-            correct: 1
-        },
-        {
-            q: "What kind of fur does Snickers have?",
-            a: ["Gray/brown tabby","Solid blue","White only","Orange"],
-            correct: 0
-        },
-        {
-            q: "What is Snickers known as?",
-            a: ["The New Guy","The OG","The Orange Menace","The Rookie"],
-            correct: 1
-        },
-        {
-            q: "What do Snickers and Tobi do together?",
-            a: ["Play together","Drive cars","Cook dinner","Build computers"],
-            correct: 0
-        },
-        {
-            q: "What is Tobi's gender?",
-            a: ["Female","Male","Neither","Unknown"],
-            correct: 1
-        }
-    ];
-
-    let index = 0;
-    let points = 0;
-
-    function showQuestion() {
-        if (index >= questions.length) {
-            finish("🏆 QUIZ COMPLETE! You scored " +
-                points + "/" + questions.length + "!");
-            return;
-        }
-
-        let q = questions[index];
-
-        document.getElementById("gameContent").innerHTML = `
-            <p class="score">Question ${index + 1}/${questions.length}</p>
-            <h3>${q.q}</h3>
-            <div id="answers"></div>
-            <p id="answerFeedback"></p>
-        `;
-
-        q.a.forEach((answer, i) => {
-            let button = document.createElement("button");
-            button.textContent = answer;
-
-            button.onclick = () => {
-                if (!running) return;
-
-                let buttons = document.querySelectorAll("#answers button");
-                buttons.forEach(b => b.disabled = true);
-
-                if (i === q.correct) {
-                    points++;
-                    document.getElementById("answerFeedback").textContent =
-                        "✅ CORRECT!";
-                } else {
-                    document.getElementById("answerFeedback").textContent =
-                        "❌ Not quite! Answer: " + q.a[q.correct];
-                }
-
-                delay(() => {
-                    index++;
-                    showQuestion();
-                }, 1100);
-            };
-
-            document.getElementById("answers").appendChild(button);
-        });
+  function showQuestion() {
+    if (!running) return;
+    if (index >= shuffled.length) {
+      score = correct*20;
+      updateGameInfo();
+      finishGame("QUIZ COMPLETE!");
+      return;
     }
 
-    running = true;
-    showQuestion();
+    let q = shuffled[index];
+    $("gameContent").innerHTML = `
+      <div class="quiz-box">
+        <p class="gold">QUESTION ${index+1} OF ${shuffled.length}</p>
+        <div class="progress"><div class="progress-fill" style="width:${index/shuffled.length*100}%"></div></div>
+        <div class="quiz-question">${q[0]}</div>
+        <div id="answers"></div>
+        <p id="quizFeedback"></p>
+      </div>`;
+
+    q[1].forEach((answer,i)=>{
+      let button = document.createElement("button");
+      button.className = "quiz-answer";
+      button.textContent = answer;
+      button.onclick = ()=>{
+        if (!running) return;
+        document.querySelectorAll(".quiz-answer").forEach(b=>b.disabled=true);
+
+        if (i === q[2]) {
+          correct++;
+          addPoints(20);
+          $("quizFeedback").textContent = "✅ CORRECT!";
+          $("quizFeedback").style.color = "#8cff9a";
+        } else {
+          $("quizFeedback").textContent = "❌ NOT QUITE!";
+          $("quizFeedback").style.color = "#ff7777";
+        }
+
+        index++;
+        setTimeout(showQuestion,900);
+      };
+      $("answers").appendChild(button);
+    });
+  }
+
+  showQuestion();
 }
+
+updateStats();
 </script>
 
 </body>
