@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CAT HQ: TRENCHPUNK</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#111318;color:white;
+ font-family:monospace;text-align:center;
+ overflow-x:hidden;
+}
+header{
+ background:#191c22;padding:12px;
+ border-bottom:3px solid #d5a747;
+}
+h1{margin:4px;color:#f5cd69;font-size:clamp(20px,5vw,32px)}
+header p{color:#bbb;margin:5px}
+#wrap{width:min(1000px,100%);margin:auto;padding:10px}
+#hud{
+ display:flex;justify-content:space-around;gap:8px;
+ flex-wrap:wrap;background:#252832;
+ border:2px solid #b38b42;padding:12px;
+ color:#f5d77c;font-weight:bold;
+}
+#screen{
+ position:relative;width:100%;overflow:hidden;
+ border:4px solid #b38b42;background:#555;
+}
+canvas{
+ display:block;width:100%;height:auto;
+ image-rendering:pixelated;touch-action:none;
+}
+#overlay{
+ position:absolute;inset:0;background:#10131bdc;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ padding:20px;
+}
+#overlay h2{color:#ffd36c;font-size:clamp(22px,5vw,38px)}
+#overlay p{max-width:500px;line-height:1.6}
+button{
+ font-family:monospace;font-weight:bold;
+ color:white;background:#343b48;
+ border:3px solid #d6ae55;
+ border-radius:8px;padding:13px;
+ cursor:pointer;touch-action:none;
+}
+button:active{background:#80602b}
+#start{background:#8c6229;font-size:18px;padding:15px 30px}
+#message{min-height:25px;color:#f5d77c;padding:9px}
+#controls{
+ display:flex;justify-content:space-between;
+ gap:12px;align-items:center;margin:12px auto;
+ max-width:650px;
+}
+.controlGroup{display:flex;gap:8px}
+.control{min-width:65px;min-height:60px;font-size:21px}
+#fire{background:#853c35;min-width:105px}
+#reload{background:#344e62}
+.info{
+ background:#1d2029;border:2px solid #454957;
+ padding:14px;margin:12px auto;
+ line-height:1.7;color:#ddd;
+}
+a{color:#ffd36c}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🐈 CAT HQ: TRENCHPUNK</h1>
+<p>THE GREAT CAT WAR OF 1918</p>
+</header>
+
+<div id="wrap">
+<div id="hud">
+<span>❤️ HEALTH: <b id="health">100</b></span>
+<span>🛡️ SHIELD: <b id="shield">50</b></span>
+<span>⚡ ENERGY: <b id="ammo">30</b></span>
+<span>⭐ SCORE: <b id="score">0</b></span>
+<span>🌊 WAVE: <b id="wave">1</b></span>
+</div>
+
+<div id="screen">
+<canvas id="game" width="960" height="540"></canvas>
+<div id="overlay">
+<h2>🐈 TRENCHPUNK</h2>
+<p>
+A strange army of robot troublemakers has entered the Cat Kingdom.
+Protect the trench, help the cats, and collect the golden fish!
+</p>
+<p>⚡ Use energy orbs to zap the robots. No real weapons, just arcade chaos.</p>
+<button id="start">START MISSION</button>
+</div>
+</div>
+
+<div id="message">MISSION STATUS: WAITING FOR PLAYER</div>
+
+<div id="controls">
+<div class="controlGroup">
+<button class="control" id="left">◀</button>
+<button class="control" id="right">▶</button>
+</div>
+<div class="controlGroup">
+<button class="control" id="reload">↻</button>
+<button class="control" id="fire">⚡ ZAP!</button>
+</div>
+</div>
+
+<div class="info">
+<b>HOW TO PLAY</b><br>
+⚡ Tap the battlefield or ZAP to fire energy orbs.<br>
+🐱 Move left and right to explore the trench.<br>
+🤖 Zap the cartoon robots before they reach the cats.<br>
+🐟 Collect golden fish bonuses.<br>
+💻 Computer: Click to zap, A/D or arrow keys to move, R to recharge.
+</div>
+
+<p><a href="games.html">← BACK TO CAT HQ ARCADE</a></p>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=960,H=540;
+
+const ui={
+ health:document.getElementById("health"),
+ shield:document.getElementById("shield"),
+ ammo:document.getElementById("ammo"),
+ score:document.getElementById("score"),
+ wave:document.getElementById("wave")
+};
+
+const overlay=document.getElementById("overlay");
+const message=document.getElementById("message");
+
+let playing=false;
+let health=100,shield=50,ammo=30;
+let score=0,wave=1;
+let playerX=0;
+let enemies=[];
+let cats=[];
+let fish=[];
+let particles=[];
+let bolts=[];
+let keys={};
+let touch={left:false,right:false};
+let last=0;
+let spawnClock=0;
+let fishClock=0;
+let reloadClock=0;
+let hurtFlash=0;
+let aim={x:480,y:260};
+
+const catColors=[
+ "#77777d","#d88937","#f0e4cd",
+ "#292b32","#b8a38c","#e9bda1",
+ "#c7c7c7","#9b6c4e"
+];
+
+function rand(a,b){return a+Math.random()*(b-a)}
+
+function makeCats(){
+ cats=[];
+ for(let i=0;i<30;i++){
+  cats.push({
+   x:rand(-500,1400),
+   side:Math.random()<.5?"left":"right",
+   color:catColors[Math.floor(Math.random()*catColors.length)],
+   pattern:Math.floor(Math.random()*3),
+   size:rand(.65,1.25),
+   bob:rand(0,6),
+   kind:Math.floor(Math.random()*4)
+  });
+ }
+}
+
+function makeEnemies(){
+ enemies=[];
+ let count=3+wave*2;
+ for(let i=0;i<count;i++){
+  enemies.push({
+   x:rand(100,860),
+   y:rand(170,300),
+   size:rand(.65,1.05),
+   hp:1+Math.floor(wave/3),
+   speed:rand(5,12)+wave,
+   phase:rand(0,6),
+   alive:true
+  });
+ }
+}
+
+function updateHUD(){
+ ui.health.textContent=health;
+ ui.shield.textContent=shield;
+ ui.ammo.textContent=ammo;
+ ui.score.textContent=score;
+ ui.wave.textContent=wave;
+}
+
+function startGame(){
+ health=100;shield=50;ammo=30;
+ score=0;wave=1;playerX=0;
+ particles=[];bolts=[];fish=[];
+ makeCats();makeEnemies();
+ playing=true;
+ overlay.style.display="none";
+ message.textContent="MISSION STARTED! THE CATS NEED YOU!";
+ updateHUD();
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function polygon(points,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)
+  ctx.lineTo(points[i][0],points[i][1]);
+ ctx.closePath();
+ ctx.fill();
+}
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(Math.round(x),Math.round(y),w,h);
+}
+
+function drawSky(){
+ let g=ctx.createLinearGradient(0,0,0,350);
+ g.addColorStop(0,"#66696d");
+ g.addColorStop(.65,"#858487");
+ g.addColorStop(1,"#a19a8b");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ // Distant fog
+ for(let i=0;i<12;i++){
+  let x=((i*127-playerX*.12)%1100+1100)%1100-70;
+  rect(x,rand(70,100),rand(40,120),12,"#aaa9a5");
+ }
+
+ // Clouds
+ for(let i=0;i<9;i++){
+  let x=((i*150-playerX*.2)%1100+1100)%1100-100;
+  let y=55+(i%4)*35;
+  rect(x,y,85,18,"#99999a");
+  rect(x+20,y-12,45,18,"#a4a3a2");
+  rect(x+55,y+4,45,15,"#8d8d90");
+ }
+}
+
+function drawTrench(){
+ // Distant ground
+ polygon([[0,260],[960,260],[960,540],[0,540]],"#514936");
+
+ // Perspective floor
+ polygon([[230,250],[730,250],[960,540],[0,540]],"#514631");
+ polygon([[250,275],[710,275],[900,540],[60,540]],"#62563c");
+
+ // Mud texture
+ for(let i=0;i<100;i++){
+  let x=(i*83+Math.sin(i*4)*30)%960;
+  let y=280+(i*47)%260;
+  rect(x,y,rand(3,15),3,i%2?"#4c4637":"#716447");
+ }
+
+ // Left trench wall
+ polygon([[0,180],[240,240],[230,350],[0,400]],"#554032");
+ polygon([[0,180],[240,240],[240,265],[0,210]],"#76503a");
+
+ // Right trench wall
+ polygon([[960,170],[720,240],[730,350],[960,405]],"#563d30");
+ polygon([[960,170],[720,240],[720,265],[960,210]],"#79543a");
+
+ // Wooden planks on sides
+ for(let i=0;i<9;i++){
+  let y=220+i*25;
+  let lx=i*5;
+  let rx=960-i*5;
+  rect(lx,y,240-lx,8,"#815638");
+  rect(rx-(240-lx),y,240-lx,8,"#82573a");
+  rect(lx,y+9,240-lx,3,"#49372e");
+  rect(rx-(240-lx),y+9,240-lx,3,"#49372e");
+ }
+
+ // Wooden support beams
+ for(let i=0;i<5;i++){
+  let y=220+i*35;
+  rect(i*8,y,10,115,"#49352c");
+  rect(950-i*8,y,10,115,"#49352c");
+ }
+
+ // Sandbags
+ for(let i=0;i<12;i++){
+  let x=i*88-20;
+  rect(x,240,32,14,"#9a8964");
+  rect(x+5,234,27,10,"#b1a078");
+  rect(x+3,251,30,7,"#75684d");
+ }
+}
+
+function drawCat(x,y,s,color,pattern,kind){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ // Tail
+ rect(-12,8,7,5,color);
+ rect(-16,3,7,6,color);
+
+ // Body
+ rect(-10,5,22,15,color);
+ rect(-5,0,15,18,color);
+
+ // Ears
+ rect(-8,-7,7,9,color);
+ rect(5,-7,7,9,color);
+ rect(-6,-5,3,4,"#d99a9a");
+ rect(7,-5,3,4,"#d99a9a");
+
+ // Face
+ rect(-6,-1,14,12,color);
+ rect(-3,3,3,3,"#171717");
+ rect(4,3,3,3,"#171717");
+ rect(0,8,4,2,"#e99b9d");
+
+ // Paws
+ rect(-8,18,7,4,"#d9c8ae");
+ rect(5,18,7,4,"#d9c8ae");
+
+ if(pattern===1){
+  rect(-4,-5,4,6,"#493b35");
+  rect(5,0,4,5,"#493b35");
+  rect(-6,12,4,4,"#493b35");
+ }
+ if(pattern===2){
+  rect(-7,0,5,8,"#eee8df");
+  rect(5,0,4,8,"#eee8df");
+ }
+ if(kind===1){
+  // tiny helmet
+  rect(-8,-10,20,5,"#59666b");
+  rect(-4,-14,12,5,"#59666b");
+ }
+ if(kind===2){
+  // fish hat
+  rect(-7,-12,18,5,"#e6b83e");
+  rect(8,-10,7,4,"#e6b83e");
+ }
+ if(kind===3){
+  // little scarf
+  rect(-7,11,17,4,"#a7443d");
+ }
+ ctx.restore();
+}
+
+function drawRobot(e){
+ let scale=e.size;
+ let x=e.x,y=e.y;
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(scale,scale);
+
+ // Shadow
+ rect(-19,28,40,5,"#302d2b");
+
+ // Body
+ rect(-16,-8,32,32,"#555d65");
+ rect(-12,-4,24,24,"#79828b");
+ rect(-9,1,18,9,"#353c44");
+
+ // Head
+ rect(-13,-24,26,18,"#59636d");
+ rect(-9,-29,18,7,"#737c84");
+
+ // Eyes
+ rect(-8,-18,5,5,"#f5d34d");
+ rect(4,-18,5,5,"#f5d34d");
+
+ // Antenna
+ rect(-2,-37,4,9,"#4c555d");
+ rect(-5,-41,10,5,"#f0b94b");
+
+ // Feet
+ rect(-15,24,11,6,"#333a43");
+ rect(5,24,11,6,"#333a43");
+
+ // Robot label
+ rect(-7,9,14,5,"#bf5550");
+ ctx.restore();
+}
+
+function drawCats(){
+ for(const c of cats){
+  let depth=((c.x-playerX*.5)%1250+1250)%1250;
+  let x=c.side==="left"?depth*.24:960-depth*.24;
+  let y=235+depth*.17;
+  if(c.kind===3)y+=Math.sin(performance.now()/300+c.bob)*3;
+  drawCat(x,y,c.size*(.5+depth/1600),c.color,c.pattern,c.kind);
+ }
+}
+
+function drawFish(){
+ for(const f of fish){
+  rect(f.x-7,f.y-4,13,9,"#f6c743");
+  rect(f.x+5,f.y-2,7,5,"#e99532");
+  rect(f.x-9,f.y-1,4,5,"#ffe78b");
+  rect(f.x+1,f.y-2,2,2,"#302020");
+ }
+}
+
+function drawGun(){
+ // A fictional chunky arcade energy blaster
+ ctx.save();
+ ctx.translate(480,540);
+
+ polygon([[-90,0],[-60,-80],[-15,-110],[25,-105],[70,-50],[100,0]],"#b28c70");
+ rect(-35,-175,70,160,"#33343e");
+ rect(-27,-180,54,20,"#60636c");
+ rect(-23,-165,46,90,"#4c505a");
+ rect(-17,-100,34,70,"#262a32");
+ rect(-12,-155,24,20,"#a7b3bd");
+ rect(-7,-150,14,10,"#f3d35b");
+ rect(-8,-35,16,24,"#181a20");
+ rect(-5,-25,10,13,"#676d79");
+
+ // Energy chamber
+ rect(-48,-115,13,45,"#212631");
+ rect(35,-115,13,45,"#212631");
+ rect(-45,-120,90,8,"#6d727d");
+
+ ctx.restore();
+}
+
+function drawParticles(){
+ for(const p of particles){
+  ctx.globalAlpha=Math.max(0,p.life/30);
+  rect(p.x,p.y,5,5,p.color);
+ }
+ ctx.globalAlpha=1;
+}
+
+function drawAim(){
+ ctx.strokeStyle="#f8e5a2";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(aim.x-12,aim.y);
+ ctx.lineTo(aim.x-4,aim.y);
+ ctx.moveTo(aim.x+4,aim.y);
+ ctx.lineTo(aim.x+12,aim.y);
+ ctx.moveTo(aim.x,aim.y-12);
+ ctx.lineTo(aim.x,aim.y-4);
+ ctx.moveTo(aim.x,aim.y+4);
+ ctx.lineTo(aim.x,aim.y+12);
+ ctx.stroke();
+}
+
+function draw(){
+ drawSky();
+ drawTrench();
+ drawFish();
+ drawCats();
+
+ for(const e of enemies){
+  if(e.alive)drawRobot(e);
+ }
+
+ drawParticles();
+ drawGun();
+ drawAim();
+
+ // Screen vignette
+ let g=ctx.createRadialGradient(480,260,120,480,260,570);
+ g.addColorStop(.55,"transparent");
+ g.addColorStop(1,"rgba(0,0,0,.35)");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ if(hurtFlash>0){
+  ctx.fillStyle="rgba(200,40,40,.12)";
+  ctx.fillRect(0,0,W,H);
+ }
+}
+
+function particleBurst(x,y,color){
+ for(let i=0;i<12;i++){
+  particles.push({
+   x,y,vx:rand(-3,3),vy:rand(-3,3),
+   life:30,color
+  });
+ }
+}
+
+function zap(){
+ if(!playing)return;
+ if(ammo<=0){
+  message.textContent="OUT OF ENERGY! TAP RECHARGE!";
+  return;
+ }
+ ammo--;
+ bolts.push({x:480,y:480,tx:aim.x,ty:aim.y,life:10});
+ particleBurst(480,380,"#79eaff");
+
+ let hit=null;
+ for(const e of enemies){
+  if(!e.alive)continue;
+  let dx=aim.x-e.x;
+  let dy=aim.y-e.y;
+  let distance=Math.sqrt(dx*dx+dy*dy);
+  if(distance<40*e.size+15){
+   hit=e;break;
+  }
+ }
+ if(hit){
+  hit.hp--;
+  particleBurst(hit.x,hit.y,"#72e9ff");
+  if(hit.hp<=0){
+   hit.alive=false;
+   score+=150;
+   message.textContent="ROBOT ZAPPED! THE CATS CHEER!";
+   // Add a bonus fish sometimes
+   if(Math.random()<.3){
+    fish.push({x:hit.x,y:hit.y-20});
+   }
+  }else{
+   message.textContent="ROBOT SHIELDS DAMAGED!";
+  }
+ }else{
+  message.textContent="ZAP! KEEP AIMING!";
+ }
+ updateHUD();
+}
+
+function recharge(){
+ if(!playing)return;
+ if(reloadClock>0)return;
+ reloadClock=1.1;
+ message.textContent="RECHARGING ENERGY...";
+ setTimeout(()=>{
+  if(playing){
+   ammo=30;
+   message.textContent="ENERGY FULL!";
+   updateHUD();
+  }
+  reloadClock=0;
+ },700);
+}
+
+function update(dt){
+ if(!playing)return;
+ const step=Math.min(dt/16.67,2);
+
+ if(keys.ArrowLeft||keys.a||touch.left)playerX-=3*step;
+ if(keys.ArrowRight||keys.d||touch.right)playerX+=3*step;
+
+ playerX=Math.max(-500,Math.min(500,playerX));
+
+ spawnClock+=dt;
+ fishClock+=dt;
+
+ for(const e of enemies){
+  if(!e.alive)continue;
+  e.phase+=.025*step;
+  e.x+=Math.sin(e.phase)*.25*step;
+  e.y+=Math.sin(e.phase*.7)*.1;
+  if(Math.random()<.002*wave){
+   shield=Math.max(0,shield-1);
+   if(shield===0)health=Math.max(0,health-1);
+  }
+ }
+
+ if(spawnClock>1000){
+  spawnClock=0;
+  if(enemies.filter(e=>e.alive).length===0){
+   wave++;
+   shield=Math.min(50,shield+15);
+   health=Math.min(100,health+10);
+   ammo=30;
+   makeEnemies();
+   message.textContent="WAVE "+wave+"! MORE ROBOTS! MORE CATS!";
+  }
+ }
+
+ if(fishClock>4000){
+  fishClock=0;
+  fish.push({x:rand(150,810),y:rand(180,330)});
+ }
+
+ for(const f of fish){
+  f.y+=Math.sin(performance.now()/250)*.04;
+  if(Math.abs(f.x-aim.x)<20&&Math.abs(f.y-aim.y)<20){
+   f.collected=true;
+   score+=50;
+   message.textContent="🐟 BONUS FISH! +50!";
+  }
+ }
+ fish=fish.filter(f=>!f.collected);
+
+ for(const p of particles){
+  p.x+=p.vx*step;
+  p.y+=p.vy*step;
+  p.life-=step;
+ }
+ particles=particles.filter(p=>p.life>0);
+
+ if(hurtFlash>0)hurtFlash-=step;
+
+ if(health<=0){
+  playing=false;
+  overlay.style.display="flex";
+  overlay.innerHTML=
+   "<h2>🐈 MISSION OVER</h2>"+
+   "<p>The cats need a new captain! Your score: "+score+"</p>"+
+   "<button id='again'>TRY AGAIN</button>";
+  document.getElementById("again").onclick=startGame;
+ }
+
+ updateHUD();
+}
+
+function loop(now){
+ if(!playing)return;
+ let dt=now-last;
+ last=now;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+function aimAt(e){
+ const r=canvas.getBoundingClientRect();
+ aim.x=(e.clientX-r.left)/r.width*W;
+ aim.y=(e.clientY-r.top)/r.height*H;
+}
+
+canvas.addEventListener("pointermove",aimAt);
+canvas.addEventListener("pointerdown",e=>{
+ aimAt(e);
+ zap();
+});
+
+document.getElementById("fire").addEventListener("pointerdown",e=>{
+ e.preventDefault();zap();
+});
+document.getElementById("reload").addEventListener("pointerdown",e=>{
+ e.preventDefault();recharge();
+});
+
+function bindMove(id,key){
+ let b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();touch[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+  b.addEventListener(ev,()=>touch[key]=false);
+ });
+}
+bindMove("left","left");
+bindMove("right","right");
+
+window.addEventListener("keydown",e=>{
+ keys[e.key]=true;
+ if(e.key==="r")recharge();
+});
+window.addEventListener("keyup",e=>keys[e.key]=false);
+
+document.getElementById("start").onclick=startGame;
+
+makeCats();
+makeEnemies();
+draw();
+</script>
+</body>
+</html>
